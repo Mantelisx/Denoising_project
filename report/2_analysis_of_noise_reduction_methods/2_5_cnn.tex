@@ -20,10 +20,13 @@ field. For stride-one layers it is
 \begin{equation}
  R=1+\sum_{\ell=1}^{L}(K_\ell-1)\,d_\ell.
 \end{equation}
-It has to be chosen to cover the temporal context that is needed, but a very
-large field means more delay and more computation.
+It has to be chosen to cover the temporal context that is needed. The
+computation and memory cost depends on how the field is enlarged: dilation can
+expand context without adding per-layer operations, while extra layers or wider
+kernels generally add cost. In a causal network the field uses past context;
+a non-causal implementation may also require additional look-ahead.
 
-Most CNN denoisers have an encoder -- decoder form (\figref{fig:cnn}). The
+A common CNN denoiser uses an encoder -- decoder form (\figref{fig:cnn}). The
 encoder reduces the resolution step by step and builds more abstract features.
 The decoder restores the resolution. Skip connections pass fine detail
 directly from the encoder to the decoder, so that it is not lost in the
@@ -77,7 +80,9 @@ the classical gains from the previous subsections cannot represent.
 \subsubsection{Limitations}
 A CNN depends on its training data. Noise of a kind it has never seen can be
 taken for speech, and unusual voices or quiet consonants can be removed. A small
-receptive field misses long-term structure, and a large one costs delay.
+receptive field misses long-term structure. The cost of a large field depends
+on the architecture, and it adds look-ahead only when the model uses future
+context.
 Downsampling can lose detail, and the decoder can add audible artifacts.
 \citet{yurtay2026} also note that plain CNNs have trouble with long-range
 temporal dependencies, unless they use dilation or are combined with other

@@ -81,8 +81,8 @@ the most probable clean signal (MAP):
 \begin{equation}
  \hat{s}_{\mathrm{MAP}}=\arg\max_s p(s\mid y)=\arg\max_s p(y\mid s)\,p(s).
 \end{equation}
-A third choice is to draw a random sample $\hat{s}\sim p(s\mid y)$, which is
-what generative models do. When several clean signals fit the recording equally
+A generative estimator may instead draw a random sample
+$\hat{s}\sim p(s\mid y)$. When several clean signals fit the recording equally
 well, these three answers can be very different. This is why a low squared
 error and a natural-sounding result are not the same goal.
 

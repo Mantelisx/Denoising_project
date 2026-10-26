@@ -80,15 +80,18 @@ learns the velocity along it:
 \end{equation}
 Enhancement is done by solving $\mathrm{d}x/\mathrm{d}\tau=v_\theta(x,\tau,y)$ from
 $\tau=0$ to $\tau=1$ with an ODE solver. Because the paths are straighter, a few
-solver steps can be enough. The survey of \citet{yurtay2026} reports speech
-enhancement models of this type that reach the quality of diffusion models with
-about 5 function evaluations instead of 60.
+solver steps can be enough. The survey of \citet{yurtay2026} reports speech-
+enhancement work that explores reducing the number of function evaluations.
+Such step-count comparisons are specific to the models, samplers, datasets and
+quality criteria used; they do not establish a general equivalence between flow
+and diffusion models.
 
 \subsubsection{Strengths}
-Because the model generates speech step by step, it can represent a complex
-distribution of clean speech, and does not have to return a single average
-answer, which is smoother and duller. The noisy recording and a learned speech
-model are combined in a natural way. \citet{richter2023} report tests on
+Because the model generates speech step by step, it can represent multiple
+plausible outputs conditioned on the recording rather than only a point
+estimate. This does not guarantee that a generated output matches the speech
+that was actually spoken. The noisy recording and a learned speech model are
+combined in a natural way. \citet{richter2023} report tests on
 different datasets and listening tests for their model, and others report
 better results on unseen noise \citep{yurtay2026}. These are encouraging results
 for particular models, not proof that every diffusion model generalizes better
@@ -102,8 +105,9 @@ matching reduce the cost, but the trade-off between quality and speed still has
 to be measured. The number of steps alone does not tell the delay, because network
 size, hardware and chunking also matter.
 
-The output is random, so two runs on the same input can differ. At very low SNR
-the model can generate plausible speech that the recording does not support;
+With a stochastic sampler or different initial noise, two runs on the same input
+can differ; deterministic samplers can instead produce repeatable outputs. At
+very low SNR the model can generate plausible speech that the recording does not support;
 conditioning reduces this but does not remove it. Looking at several samples
 can show some of the variation, but the spread is not a reliable measure of
 uncertainty. Diffusion models are most interesting where better perceptual

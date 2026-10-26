@@ -36,9 +36,10 @@ The order can also be reversed: the network provides the parameters and the
 classical formula does the filtering. For example, a deep network can estimate
 the a priori SNR $\hat{\xi}_\theta$ for every bin, and an MMSE-type gain, for
 example the Wiener gain of Equation~\eqref{eq:wienergain}, is then computed from
-it, $G=\hat{\xi}_\theta/(1+\hat{\xi}_\theta)$ \citep{nicolson2019}. The final
-operation remains a known filter with bounded gains, which is easier to
-interpret and safer than a network that outputs the waveform directly.
+it, $G=\hat{\xi}_\theta/(1+\hat{\xi}_\theta)$ \citep{nicolson2019}. The final operation remains a known filter with bounded gains, which is easier
+to interpret and constrains how much the input can be changed. This does not
+guarantee that speech content is preserved or that the result is safer than a
+direct waveform estimate.
 
 RNNoise \citep{valin2018} combines both ideas. A small recurrent network
 estimates gains for 22 frequency bands (not for every bin), and a

@@ -51,7 +51,8 @@ need for a separate speech detector.
 \subsubsection{Strengths}
 The method has few parameters, needs no training data, and its behavior is easy
 to understand: the noise estimate directly decides how much is removed. The
-cost is small, because it needs only one FFT per frame. This makes it a good
+cost is small, because it needs one forward transform and one inverse transform
+per frame, plus inexpensive per-bin operations. This makes it a good
 baseline, and a reasonable choice for simple devices and fairly constant
 background noise.
 

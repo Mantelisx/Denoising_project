@@ -1,25 +1,20 @@
 \begin{abstract}
-TODO: UPDATE WHEN ALL IS DONE Speech denoising tries to remove unwanted sound from a recording while keeping
-the speech understandable, natural to what was said. This review
+Speech denoising tries to remove unwanted sound from a recording while keeping
+the speech understandable and faithful to what was said. This review
 looks at methods for a single microphone and groups them into three families
 following the taxonomy of a recent survey: traditional signal processing, deep
 learning and hybrid methods. The traditional methods are spectral subtraction,
 adaptive filtering and Wiener filtering. The deep learning methods are
 convolutional and recurrent networks, generative adversarial networks, and
-diffusion and flow models. The hybrid methods combine classical filters with
-networks. For each method the review gives
-the mathematical idea, the information it needs, its computational cost. 
+diffusion and flow models. Hybrid methods combine classical signal processing
+with learned models or combine different network types. For each method, the
+review explains its mathematical idea, required information and computational
+cost.
 Classical methods are cheap and easy to understand, but they
 struggle when the noise changes quickly. Neural
 methods learn a model of speech from data, but depend on the training data. Generative methods can produce natural speech that
 is not the speech that was actually spoken. Hybrid methods try to keep the
 strengths of both sides, at the price of more parts to tune.
-%  The review does not
-% rank the methods, because systems with and without a reference microphone, or
-% with and without look-ahead, cannot be compared directly. It ends with
-% practical guidance on choosing a method and on what a fair comparison should
-% cover: signal measures, intelligibility and quality scores, listening tests,
-% content checks and latency.
 \end{abstract}
 \noindent\textbf{Keywords:} noise reduction; spectral
 subtraction; adaptive filtering; Wiener filter; CNN; RNN; GAN; diffusion; hybrid

@@ -44,10 +44,11 @@ The methods can be placed into three groups (\figref{fig:taxonomy}):
 
 Two methods from the traditional group are only mentioned here. Wavelet
 thresholding shrinks small wavelet coefficients, which are assumed to be noise,
-and keeps large ones \citep{donoho1995}. It works well for impulsive
-disturbances, but for speech it usually needs to be combined with another
-method. Independent component analysis separates sources that are statistically
-independent, but it needs several microphones, so it is outside the
+and keeps large ones \citep{donoho1995}. Its effectiveness for speech depends on
+how well the chosen transform and threshold separate speech from noise, so it is
+often combined with other processing. Independent component analysis separates
+sources that are statistically independent; conventional audio source
+separation uses multiple microphones, so it is outside the
 single-channel setting of this work. Transformers and large foundation models
 are also left out of the detailed analysis. They are an important recent
 direction \citep{yurtay2026}, but they rely on the same ideas as the networks
