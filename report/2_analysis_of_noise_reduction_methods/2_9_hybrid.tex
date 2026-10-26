@@ -1,0 +1,141 @@
+\subsection{Hybrid Methods}
+\label{sec:hybrid}
+\subsubsection{Why Combine Methods}
+The previous subsections show that each family has its own weakness. Classical
+methods are cheap and transparent but cannot follow fast-changing noise.
+Neural networks handle such noise but need data, can be heavy, and can fail on
+conditions they have not seen. Hybrid methods try to keep the good parts of
+both. \citet{yurtay2026} use the term for two kinds of systems: those that
+combine deep learning with traditional signal processing, and those that
+combine several network types. They also name this combination as a promising
+direction, for example classical filters for the first noise reduction and a
+network to clean up the remaining artifacts.
+
+Hybrid systems can be arranged in three basic ways (\figref{fig:hybrid}).
+Real systems often mix them.
+
+\begin{figure}[htbp]
+ \centering
+ \includegraphics[width=0.95\textwidth]{images/hybrid_topologies.png}
+ \caption{Three basic ways to build hybrid noise reduction systems: (a) cascade,
+ (b) parallel branches with fusion, (c) joint training with a downstream task.}
+ \label{fig:hybrid}
+\end{figure}
+
+\subsubsection{Cascade: Classical Stage and Neural Network in Series}
+In a cascade, one stage produces a rough result and the next stage refines it,
+$\hat{s}=\mathcal{N}_\theta\bigl(\mathcal{C}(y),\,y\bigr)$, where $\mathcal{C}$ is
+a classical block and $\mathcal{N}_\theta$ a network. Examples from the survey are
+a Log-MMSE estimator followed by a decision-directed Wiener filter, which
+reduces musical noise, and a Kalman filter used as a pre-processor in front of a
+DNN post-filter for joint echo and noise reduction. In the second example the
+classical stage does the easy part, so the network can be lighter
+\citep{yurtay2026}.
+
+The order can also be reversed: the network provides the parameters and the
+classical formula does the filtering. For example, a deep network can estimate
+the a priori SNR $\hat{\xi}_\theta$ for every bin, and an MMSE-type gain, for
+example the Wiener gain of Equation~\eqref{eq:wienergain}, is then computed from
+it, $G=\hat{\xi}_\theta/(1+\hat{\xi}_\theta)$ \citep{nicolson2019}. The final
+operation remains a known filter with bounded gains, which is easier to
+interpret and safer than a network that outputs the waveform directly.
+
+RNNoise \citep{valin2018} combines both ideas. A small recurrent network
+estimates gains for 22 frequency bands (not for every bin), and a
+classical pitch filter, similar to the comb filter in Section~\ref{sec:adaptive},
+removes the noise between pitch harmonics. The method reached better quality
+than a traditional MMSE estimator, with low enough complexity for real-time
+operation on a low-power processor.
+
+A cascade also exists inside the generative family. In StoRM
+\citep{lemercier2023}, a predictive network first produces an estimate, and a
+diffusion model then refines it using that estimate as a guide. The predictive
+part removes the breathing and vocalizing artifacts that diffusion alone can
+generate, and the diffusion part restores the quality that a purely predictive
+model loses. According to the authors, this also allows fewer diffusion steps.
+
+\subsubsection{Parallel Branches and Fusion}
+In a parallel design the input is processed by two or more branches that
+look at it differently, and their outputs are merged:
+\begin{equation}
+ \hat{s}=\mathcal{M}\bigl(f_{\mathrm{time}}(y),\,f_{\mathrm{TF}}(Y)\bigr),
+\end{equation}
+where $\mathcal{M}$ is a fusion step such as concatenation or attention. One
+branch can work on the waveform, and another on the spectrogram. The
+waveform branch can handle phase and fine timing, and the spectrogram branch
+models harmonic structure. CMGAN \citep{cao2022} follows this idea in its
+decoder: the magnitude and the complex spectrum are estimated separately, and
+combined to rebuild the speech. DTLN \citep{westhausen2020} stacks two
+LSTM-based stages, first in the STFT domain and then in a learned feature
+domain, and so uses both magnitude information and a learned representation
+that carries phase.
+
+Combining network types is a similar idea. Convolutional encoder -- decoders with
+LSTM layers in the middle, such as the gated convolutional recurrent network of
+\citet{tan2020} and the DCCRN of \citet{hu2020}, use the CNN for local
+time -- frequency patterns and the recurrent layers for longer context. The
+causal waveform model of \citet{defossez2020} also uses LSTM layers between its
+encoder and decoder. Other examples are CNN plus Bi-LSTM systems and
+transformer-based dual-path networks \citep{yurtay2026}.
+
+\subsubsection{Joint and Iterative Training}
+Here the hybrid structure is in the training, not in the signal path. The
+enhancement model and a downstream system, such as a speech recognizer, are
+trained together with a combined loss
+\begin{equation}
+ \mathcal{L}=\mathcal{L}_{\mathrm{SE}}+\lambda\,\mathcal{L}_{\mathrm{task}},
+\end{equation}
+where $\lambda$ sets how much the final task counts compared with the
+enhancement error. In this way the enhancement is optimized for the actual use
+and not only for a signal-level distance. The LSTM front-ends for recognition
+studied by \citet{weninger2015} belong to this line of work. Another form is
+iterative training, in which a classical estimate and a network refine each
+other in turns.
+
+\subsubsection{Summary of Representative Systems}
+\tabref{tab:hybrid} lists the hybrid systems mentioned above.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Representative hybrid noise reduction systems.}
+\label{tab:hybrid}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.19\textwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+System & Components & How they are combined\\
+\midrule
+Log-MMSE + DD Wiener & Two classical estimators & Series; second stage reduces musical noise\\
+Kalman + DNN post-filter & Kalman filter, ULCNet-based DNN & Series; classical pre-processing, lighter network\\
+DeepXi-type SNR estimation & Deep network, Wiener/MMSE gain & Network estimates $\xi$, classical formula gives the gain\\
+RNNoise & Recurrent network, pitch filter & Network gives band gains, filter removes noise between harmonics\\
+DTLN & Two LSTM stages, STFT and learned basis & Stacked stages in two signal domains\\
+GCRN, DCCRN & Convolutional encoder -- decoder, LSTM & Local features and temporal context in one network\\
+CMGAN & Conformer generator, metric discriminator & Parallel magnitude and complex branches, adversarial training\\
+StoRM & Predictive network, diffusion model & Predictive estimate guides the diffusion refinement\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Strengths and Limitations}
+The main advantage is that each part can do what it is best at. A classical
+stage can remove easy noise cheaply and give the network a better starting
+point, a network can take over the difficult decisions, and a known filter at the
+output can limit what the network is allowed to do. Several authors report
+that hybrid systems give better quality than a classical estimator, or need a lighter network than a pure neural system \citep{yurtay2026,valin2018}.
+Systems where a classical formula produces the final output are easier to
+interpret, and their errors are easier to find.
+
+There are also costs. Errors from the first stage are passed on to the second
+one, and a network trained on clean inputs may behave badly when the classical
+stage leaves artifacts. The parts have to be tuned together, and with more
+parts there are more hyperparameters and more ways to fail. Systems with
+several training stages are harder to reproduce. Finally, it is difficult to
+tell where an improvement comes from, which is why ablation tests (removing one
+part at a time) are needed.
+
+\subsubsection{Assessment}
+Hybrid methods are a reasonable choice where neither a classical nor a pure
+neural method is enough: small devices that still have to handle changing
+noise, or systems that need interpretable and bounded outputs. They are not
+automatically better. A hybrid system should be compared with its own parts, the
+classical stage alone and the network alone, under the same data and the same
+delay limit. Otherwise it is not clear whether the combination actually helps.

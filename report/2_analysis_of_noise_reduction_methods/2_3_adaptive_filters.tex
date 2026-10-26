@@ -1,0 +1,145 @@
+\subsection{Adaptive Filters}
+\label{sec:adaptive}
+\subsubsection{Noise Cancelling with a Reference Signal}
+The classic adaptive noise canceller uses two signals \citep{widrow1975}. The
+primary channel contains speech and noise, $d[n]=s[n]+v_0[n]$. The reference
+channel $r[n]$ is picked up near the noise source: it is correlated with
+$v_0[n]$ but ideally contains no speech (\figref{fig:anc}). With an
+$L$-tap filter and the reference vector
+\begin{equation}
+ \mathbf{r}_n=[r[n],r[n-1],\ldots,r[n-L+1]]^\top,
+\end{equation}
+the filter forms an estimate of the noise in the primary channel, and the output
+is the error signal:
+\begin{equation}
+ \hat{v}_0[n]=\mathbf{w}_n^\top\mathbf{r}_n,
+ \qquad e[n]=d[n]-\hat{v}_0[n].
+ \label{eq:anc}
+\end{equation}
+The filter weights are adjusted to minimize $\E[e^2[n]]$. This makes $e[n]$ an
+estimate of the clean speech, because the speech is not correlated with the
+reference and cannot be cancelled. If some speech does leak into the reference
+channel, the filter will cancel part of the speech as well. The position of the
+reference microphone is therefore critical. When the microphones are far from
+the sources, the delay between them must also be handled, which requires longer
+filters.
+
+\begin{figure}[htbp]
+ \centering
+ \includegraphics[width=0.9\textwidth]{images/adaptive_canceller.png}
+ \caption{Adaptive noise canceller with a reference signal. The output error
+ $e(n)$ is both the enhanced speech and the signal that drives the weight
+ update.}
+ \label{fig:anc}
+\end{figure}
+
+An important point is that the reference signal is extra information. A
+fair comparison with a single-microphone method must take into account the
+additional sensor, its cost, and its placement.
+
+\subsubsection{LMS and Normalized LMS}
+The least mean squares (LMS) algorithm moves the weights a small step against
+the gradient of the squared error. With the constant factor absorbed into
+$\mu$, the update is
+\begin{equation}
+ \mathbf{w}_{n+1}=\mathbf{w}_n+\mu\,e[n]\,\mathbf{r}_n.
+ \label{eq:lms}
+\end{equation}
+Under the usual independence assumptions, the weights converge in the mean when
+$0<\mu<2/\lambda_{\max}(\mathbf{R}_{rr})$, where
+$\mathbf{R}_{rr}=\E[\mathbf{r}_n\mathbf{r}_n^\top]$. A small $\mu$ gives slow
+convergence. A large $\mu$ converges fast but leaves a larger steady-state
+error, and can become unstable \citep{haykin2014}.
+
+Normalized LMS (NLMS) divides the step by the current input energy, so that
+loud and quiet inputs are treated alike:
+\begin{equation}
+ \mathbf{w}_{n+1}=\mathbf{w}_n+
+ \frac{\mu_0}{\epsilon+\norm{\mathbf{r}_n}^2}\,
+ e[n]\,\mathbf{r}_n,
+ \qquad \epsilon>0,\; 0<\mu_0<2.
+ \label{eq:nlms}
+\end{equation}
+
+\subsubsection{Recursive Least Squares}
+Recursive least squares (RLS) minimizes a weighted sum of all past errors,
+where older samples count less:
+\begin{equation}
+ J_n(\mathbf{w})=\sum_{i=0}^{n}\lambda^{n-i}
+ (d[i]-\mathbf{w}^\top\mathbf{r}_i)^2,
+ \qquad 0<\lambda\leq1.
+\end{equation}
+The solution is updated recursively:
+\begin{align}
+ \mathbf{k}_n&=\frac{\mathbf{P}_{n-1}\mathbf{r}_n}
+ {\lambda+\mathbf{r}_n^\top\mathbf{P}_{n-1}\mathbf{r}_n},\\
+ \mathbf{w}_n&=\mathbf{w}_{n-1}
+ +\mathbf{k}_n\bigl(d[n]-\mathbf{w}_{n-1}^\top\mathbf{r}_n\bigr),\\
+ \mathbf{P}_n&=\lambda^{-1}
+ \bigl(\mathbf{P}_{n-1}-\mathbf{k}_n\mathbf{r}_n^\top\mathbf{P}_{n-1}\bigr).
+\end{align}
+Here $\mathbf{P}$ is an estimate of the inverse correlation matrix, usually
+started as $\delta^{-1}\mathbf{I}$ with a small $\delta>0$. A smaller forgetting
+factor $\lambda$ lets the filter follow changes faster, but it averages over
+fewer samples.
+
+\subsubsection{Single-Channel Variants for Voiced Speech}
+When only one microphone is available, there is no reference signal. There are
+two ways around this, which use the fact that
+voiced speech is almost periodic, while noise is not. Let
+$x(n)=s(n)+g(n)$ be the noisy signal and $T_0$ the pitch period. The signal
+delayed by one pitch period, $x(n-T_0)$, still contains almost the same
+speech, but the noise in it is nearly unrelated to the current noise. The
+delayed signal can therefore serve as the reference (\figref{fig:atp}).
+The filter output is the speech estimate, and the noise estimate is what is
+left:
+\begin{equation}
+ \hat{s}(n)=\sum_{i=0}^{M-1}h(i)\,x(n-T_0-i),
+ \qquad
+ \hat{g}(n)=x(n)-\hat{s}(n).
+\end{equation}
+
+\begin{figure}[htbp]
+ \centering
+ \includegraphics[width=0.95\textwidth]{images/single_channel_atp.png}
+ \caption{Structure of a single-channel adaptive noise cancelling system.
+ The pitch period $T_0$ sets the delay of the reference signal.}
+ \label{fig:atp}
+\end{figure}
+
+The second variant is the adaptive comb filter (\figref{fig:comb}). Its
+passbands are placed at the pitch harmonics, which pass the speech, and its
+stopbands between them, which suppress the noise:
+\begin{equation}
+ \hat{s}(n)=\sum_{i=-L}^{L}c(i)\,x(n-iT_0).
+\end{equation}
+Both variants work only on voiced segments. Unvoiced speech and pauses have to be
+passed unchanged or processed with fixed filter coefficients. The main weakness
+is the dependence on the pitch estimate, because a wrong $T_0$ can seriously damage
+the speech. This idea also appears again in the hybrid
+methods of Section~\ref{sec:hybrid}.
+
+\begin{figure}[htbp]
+ \centering
+ \includegraphics[width=0.8\textwidth]{images/comb_filter.png}
+ \caption{Adaptive comb filter. The pitch estimator sets the spacing of the
+ filter passbands.}
+ \label{fig:comb}
+\end{figure}
+
+\subsubsection{Strengths and Limitations}
+LMS and NLMS need about $O(L)$ operations per sample and little memory, they can
+run in real time and they follow changes in the acoustic path without training
+data. RLS often converges faster for correlated inputs, but needs $O(L^2)$
+operations and memory in its standard form, and is more sensitive to numerical
+errors. The Kalman filter, which is also listed among adaptive filters by
+\citet{yurtay2026}, is a related recursive estimator that tracks the state of a
+model of the speech signal.
+
+None of these algorithms can remove noise that is missing from the reference.
+Speech leaking into the reference, nonlinear noise paths and sudden changes of
+the path all break the linear model. For machine noise with a good reference
+sensor, adaptive cancelling can be better than any single-channel method. For
+an existing one-microphone recording, the usual conditions are not met. The
+question is therefore not whether adaptation is powerful, but whether a useful
+reference exists.

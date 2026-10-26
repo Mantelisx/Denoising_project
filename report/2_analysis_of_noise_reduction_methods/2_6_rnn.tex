@@ -1,0 +1,73 @@
+\subsection{Recurrent Neural Networks (RNNs)}
+\label{sec:rnn}
+\subsubsection{Modeling Time}
+Speech is a sequence, and what happens in one frame depends on the frames
+before it. A recurrent network keeps a hidden state that summarizes the past and
+updates it at every frame:
+\begin{equation}
+ \mathbf{h}_m=\phi(\mathbf{W}_x\mathbf{x}_m+
+ \mathbf{W}_h\mathbf{h}_{m-1}+\mathbf{b}),\qquad
+ \hat{\mathbf{z}}_m=\mathbf{V}\mathbf{h}_m+\mathbf{b}_V.
+\end{equation}
+Here $\mathbf{x}_m$ is the feature vector of the noisy frame (for example the
+log-magnitude spectrum) and $\hat{\mathbf{z}}_m$ is the output, which can be a
+mask or a clean spectrum (\figref{fig:rnn}). The state lets the network
+follow how speech and noise change in time without a fixed context window. Still,
+the state has a finite size and cannot hold unlimited history.
+
+\begin{figure}[htbp]
+ \centering
+ \includegraphics[width=0.95\textwidth]{images/rnn_enhancement.png}
+ \caption{LSTM-based mask estimation. The state is passed from frame to frame,
+ and the estimated mask $\hat{\mathbf{M}}_m$ is multiplied with the noisy
+ spectrum $\mathbf{Y}_m$.}
+ \label{fig:rnn}
+\end{figure}
+
+A plain RNN is hard to train on long sequences, because the gradients become
+very small or very large. Long short-term memory (LSTM) networks solve this
+with gates that control what is stored, forgotten and output:
+\begin{align}
+ \mathbf{i}_m&=\sigma(\mathbf{W}_i[\mathbf{x}_m;\mathbf{h}_{m-1}]+\mathbf{b}_i),\\
+ \mathbf{f}_m&=\sigma(\mathbf{W}_f[\mathbf{x}_m;\mathbf{h}_{m-1}]+\mathbf{b}_f),\\
+ \mathbf{o}_m&=\sigma(\mathbf{W}_o[\mathbf{x}_m;\mathbf{h}_{m-1}]+\mathbf{b}_o),\\
+ \tilde{\mathbf{c}}_m&=\tanh(\mathbf{W}_c[\mathbf{x}_m;\mathbf{h}_{m-1}]+\mathbf{b}_c),\\
+ \mathbf{c}_m&=\mathbf{f}_m\odot\mathbf{c}_{m-1}
+ +\mathbf{i}_m\odot\tilde{\mathbf{c}}_m,\\
+ \mathbf{h}_m&=\mathbf{o}_m\odot\tanh(\mathbf{c}_m),
+\end{align}
+where $\mathbf{i}_m$, $\mathbf{f}_m$ and $\mathbf{o}_m$ are the input, forget
+and output gates, and $\mathbf{c}_m$ is the cell state. The gated recurrent unit
+(GRU) is a simpler variant with fewer gates. \citet{weninger2015} show that LSTM
+enhancement improves noise-robust speech recognition.
+
+\subsubsection{Causality and Training}
+An RNN can be trained with the same waveform, spectral or mask losses as a CNN.
+Recurrence describes the network structure, not a special loss. A
+unidirectional RNN looks only at the past and can run frame by frame, if the
+feature extraction and reconstruction are also causal. A bidirectional LSTM
+(Bi-LSTM) reads the sequence in both directions \citep{yurtay2026}. It gets better
+context, but it needs the whole utterance or a chunk with look-ahead. Results
+from a Bi-LSTM must not be presented as low-latency, real-time results.
+
+\subsubsection{Strengths}
+The hidden state helps to separate short disturbances from the slower structure
+of speech and gives smooth decisions between frames. Streaming is natural,
+because the state replaces a long input window that would otherwise have to be
+recomputed. The gates can keep or drop information when the acoustic
+conditions change.
+
+\subsubsection{Limitations and Assessment}
+Computation runs frame after frame, so it is harder to parallelize than a CNN,
+and for long sequences this can mean more delay \citep{yurtay2026}. An error in
+the hidden state can last for some time after a burst of noise. Training uses
+fixed sequence lengths and truncated backpropagation, which may differ from a
+long real stream, and resetting the state at chunk borders can create audible
+jumps.
+
+RNNs are a good choice when temporal context and streaming are important. They
+are not automatically better at long-range dependencies, and a combination of
+convolutional and recurrent layers is often better than either alone, as shown
+in Section~\ref{sec:hybrid}. A fair comparison reports the state handling, the
+causal context, the number of parameters and the measured run time together
+with the quality scores.

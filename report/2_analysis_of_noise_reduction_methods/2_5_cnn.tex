@@ -1,0 +1,90 @@
+\subsection{Convolutional Neural Networks (CNNs)}
+\label{sec:cnn}
+\subsubsection{Structure and Input Representation}
+A convolutional layer applies the same small filter to every position of its
+input. In this way it finds local patterns, such as harmonics, onsets or the
+shape of the spectral envelope. For a one-dimensional signal, a causal layer can
+be written as
+\begin{equation}
+ h^{(\ell)}_c[n]=\phi\!\left(b^{(\ell)}_c+
+ \sum_{c'}\sum_{q=0}^{K-1}W^{(\ell)}_{c,c',q}\,
+ h^{(\ell-1)}_{c'}[n-d_\ell q]\right),
+\end{equation}
+where $c$ is the channel, $K$ the kernel length, $d_\ell$ the dilation and
+$\phi$ the activation function. Only past samples are used, so the layer is
+causal. A kernel centered on $n$ would also use future samples. A CNN applied to a
+spectrogram convolves over both time and frequency.
+
+The part of the input that can influence one output sample is the receptive
+field. For stride-one layers it is
+\begin{equation}
+ R=1+\sum_{\ell=1}^{L}(K_\ell-1)\,d_\ell.
+\end{equation}
+It has to be chosen to cover the temporal context that is needed, but a very
+large field means more delay and more computation.
+
+Most CNN denoisers have an encoder -- decoder form (\figref{fig:cnn}). The
+encoder reduces the resolution step by step and builds more abstract features.
+The decoder restores the resolution. Skip connections pass fine detail
+directly from the encoder to the decoder, so that it is not lost in the
+bottleneck. The same idea is used by denoising autoencoders, which are trained to
+rebuild clean speech from a noisy input through a compressed representation
+\citep{yurtay2026}, and by the U-Net.
+
+\begin{figure}[htbp]
+ \centering
+ \includegraphics[width=\textwidth]{images/cnn_encoder_decoder.png}
+ \caption{Convolutional encoder -- decoder with skip connections. The network
+ outputs either a mask or a direct estimate of the clean signal.}
+ \label{fig:cnn}
+\end{figure}
+
+\citet{park2016} use a fully convolutional network that maps noisy spectra to
+clean ones. \citet{fu2017} instead work on the raw waveform, in an end-to-end
+way: waveform in and waveform out. The causal waveform model of
+\citet{defossez2020} follows the encoder -- decoder structure with skip
+connections and runs in real time on a laptop CPU.
+
+\subsubsection{Training Targets and Loss}
+There are two common ways to produce the output. A \emph{masking} network
+estimates a gain and applies it to the noisy input, $\hat{S}=M_\theta(Y)\odot Y$,
+for example an ideal-ratio-type mask \citep{wang2014}. A \emph{mapping} network
+predicts the clean signal directly, $\hat{s}=F_\theta(y)$ or $\hat{S}=F_\theta(Y)$
+\citep{xu2015}. A typical combined loss uses the waveform and the magnitude
+spectra at several resolutions:
+\begin{equation}
+ \mathcal{L}(\theta)=\lambda_t\norm{\hat{s}-s}_1+
+ \lambda_f\sum_{r\in\mathcal{R}}
+ \norm{\,|\operatorname{STFT}_r(\hat{s})|
+       -|\operatorname{STFT}_r(s)|\,}_1,
+ \label{eq:cnnloss}
+\end{equation}
+with weights $\lambda_t,\lambda_f\geq0$. This is an example of a modern
+objective of this type, not the exact loss of every network cited. A magnitude
+loss does not check the phase. Complex-spectrum losses or waveform losses can be
+added for that. Training on pairs also assumes that the clean target is aligned
+with the noisy input and really is the speech that is wanted.
+
+\subsubsection{Strengths}
+Sharing the filter weights keeps the number of parameters small compared with a
+fully connected network. Convolutions can be computed in parallel, so
+training and offline processing are fast. Dilated and multi-scale layers give a
+wide context without a recurrent loop. Small causal CNNs can run on
+low-power devices, but this depends on the channel widths and on the
+implementation. In addition, the CNN learns a nonlinear model of speech, which
+the classical gains from the previous subsections cannot represent.
+
+\subsubsection{Limitations}
+A CNN depends on its training data. Noise of a kind it has never seen can be
+taken for speech, and unusual voices or quiet consonants can be removed. A small
+receptive field misses long-term structure, and a large one costs delay.
+Downsampling can lose detail, and the decoder can add audible artifacts.
+\citet{yurtay2026} also note that plain CNNs have trouble with long-range
+temporal dependencies, unless they use dilation or are combined with other
+layers (Section~\ref{sec:hybrid}).
+
+A CNN should be judged as a particular network trained on particular data, not
+as a method that is better by definition. Its advantage over classical
+filtering is the learned speech model, and its risk is that this model can
+be wrong in a new domain. The evaluation should therefore include microphones
+and noise types that were not in the training set.

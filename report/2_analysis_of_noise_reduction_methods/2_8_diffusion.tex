@@ -1,0 +1,112 @@
+\subsection{Diffusion and Flow Models}
+\label{sec:diffusion}
+\subsubsection{Forward Noising and Learned Reverse Process}
+A diffusion model learns to undo a noising process that is defined in advance.
+Starting from clean speech $x_0=s$, the forward process adds a little Gaussian
+noise at each step:
+\begin{equation}
+ q(x_t\mid x_{t-1})=\mathcal{N}
+ \bigl(\sqrt{1-\beta_t}\,x_{t-1},\,\beta_t\mathbf{I}\bigr).
+\end{equation}
+With $\alpha_t=1-\beta_t$ and $\bar{\alpha}_t=\prod_{i=1}^t\alpha_i$, the state
+at any step can be written directly:
+\begin{equation}
+ x_t=\sqrt{\bar{\alpha}_t}\,s
+ +\sqrt{1-\bar{\alpha}_t}\,\epsilon,
+ \qquad\epsilon\sim\mathcal{N}(0,\mathbf{I}).
+ \label{eq:forwarddiffusion}
+\end{equation}
+This process is only an artificial way to make training data; real acoustic noise
+does not follow it. A network $\epsilon_\theta$ is trained to predict the added
+noise, given $x_t$, the step $t$ and the noisy recording $y$:
+\begin{equation}
+ \mathcal{L}_{\mathrm{diff}}=
+ \E_{s,y,t,\epsilon}\!\left[
+ \norm{\epsilon-\epsilon_\theta(x_t,t,y)}_2^2\right].
+ \label{eq:diffusionloss}
+\end{equation}
+This follows the denoising diffusion model of \citet{ho2020}. The conditioning
+on $y$ is what turns the general model into a speech enhancer
+(\figref{fig:diffusion}).
+
+\begin{figure}[htbp]
+ \centering
+ \includegraphics[width=0.95\textwidth]{images/diffusion.png}
+ \caption{Diffusion model for speech enhancement. The forward process is used
+ only in training. At inference the network removes noise step by step, guided
+ by the noisy recording $y$.}
+ \label{fig:diffusion}
+\end{figure}
+
+To generate speech, the model starts from noise and repeats a reverse step $T$
+times. One common form of this step is
+\begin{equation}
+ x_{t-1}=\frac{1}{\sqrt{\alpha_t}}
+ \left(x_t-\frac{\beta_t}{\sqrt{1-\bar{\alpha}_t}}\,
+ \epsilon_\theta(x_t,t,y)\right)+\sigma_t z_t,
+ \label{eq:reversediffusion}
+\end{equation}
+where $z_t\sim\mathcal{N}(0,\mathbf{I})$ (and $z_t=0$ in the last step) and
+$\sigma_t$ depends on the sampler. Speech diffusion models differ in their
+network, noise schedule and sampler, so this is an example, not the exact update
+of every model.
+
+\subsubsection{Speech-Specific Models}
+\citet{lu2021} adapt a diffusion model to speech enhancement. \citet{richter2023}
+use a score-based formulation where the forward process drifts toward the noisy
+speech, and the reverse process starts from noisy speech with added Gaussian
+noise, not from pure noise. Their mechanism cannot be described only with the
+generic equations above. In score-based notation the forward process is a
+stochastic differential equation, and the reverse process uses the score
+$\nabla_x\log p_t(x\mid y)$, which a network approximates:
+\begin{align}
+ \mathrm{d}x&=f(x,t,y)\,\mathrm{d}t+g(t)\,\mathrm{d}w_t,\\
+ \mathrm{d}x&=\bigl[f(x,t,y)-g(t)^2\nabla_x\log p_t(x\mid y)\bigr]\mathrm{d}t
+ +g(t)\,\mathrm{d}\bar{w}_t,
+\end{align}
+where the second equation is integrated backward in time.
+
+\subsubsection{Flow Matching}
+Many reverse steps make diffusion slow. Flow matching \citep{lipman2023} is a
+related approach that replaces the stochastic process with an ordinary
+differential equation (ODE). In its simplest form, a straight path is drawn from a
+noise sample $\epsilon$ to the clean speech $s$,
+$x_\tau=(1-\tau)\epsilon+\tau s$ for $\tau\in[0,1]$, and the network $v_\theta$
+learns the velocity along it:
+\begin{equation}
+ \mathcal{L}_{\mathrm{FM}}=
+ \E_{s,y,\epsilon,\tau}\!\left[
+ \norm{v_\theta(x_\tau,\tau,y)-(s-\epsilon)}_2^2\right].
+\end{equation}
+Enhancement is done by solving $\mathrm{d}x/\mathrm{d}\tau=v_\theta(x,\tau,y)$ from
+$\tau=0$ to $\tau=1$ with an ODE solver. Because the paths are straighter, a few
+solver steps can be enough. The survey of \citet{yurtay2026} reports speech
+enhancement models of this type that reach the quality of diffusion models with
+about 5 function evaluations instead of 60.
+
+\subsubsection{Strengths}
+Because the model generates speech step by step, it can represent a complex
+distribution of clean speech, and does not have to return a single average
+answer, which is smoother and duller. The noisy recording and a learned speech
+model are combined in a natural way. \citet{richter2023} report tests on
+different datasets and listening tests for their model, and others report
+better results on unseen noise \citep{yurtay2026}. These are encouraging results
+for particular models, not proof that every diffusion model generalizes better
+than every discriminative one.
+
+\subsubsection{Limitations}
+If the sampler needs $T$ evaluations of the network, the cost is about
+$T\,C_\theta$, where $C_\theta$ is the cost of a single evaluation, and the steps
+run one after another. Faster schedules, distillation, better solvers and flow
+matching reduce the cost, but the trade-off between quality and speed still has
+to be measured. The number of steps alone does not tell the delay, because network
+size, hardware and chunking also matter.
+
+The output is random, so two runs on the same input can differ. At very low SNR
+the model can generate plausible speech that the recording does not support;
+conditioning reduces this but does not remove it. Looking at several samples
+can show some of the variation, but the spread is not a reliable measure of
+uncertainty. Diffusion models are most interesting where better perceptual
+quality is worth the extra computation. For low-delay communication they need a
+causal design and measured run times, and for sensitive recordings the words and
+the speaker identity should be checked separately from the quality.

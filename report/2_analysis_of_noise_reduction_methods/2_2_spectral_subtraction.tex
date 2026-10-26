@@ -1,0 +1,81 @@
+\subsection{Spectral Subtraction}
+\label{sec:spectral}
+\subsubsection{Principle}
+Spectral subtraction is one of the oldest and simplest noise reduction methods
+\citep{boll1979}. The idea is to estimate the noise spectrum while the speaker is
+silent, and then subtract it from the spectrum of every frame. The phase of the
+noisy signal is kept, and the result is converted back to a waveform
+(\figref{fig:specsub}).
+
+\begin{figure}[htbp]
+ \centering
+ \includegraphics[width=\textwidth]{images/spectral_subtraction.png}
+ \caption{Block diagram of spectral subtraction. The noise estimate is taken
+ from non-speech frames, and the noisy phase is reused when the signal is
+ reconstructed.}
+ \label{fig:specsub}
+\end{figure}
+
+A commonly used general form is
+\begin{equation}
+ |\hat{S}_{m,k}|=
+ \left[\max\left(|Y_{m,k}|^p-a\,\widehat{D}_{m,k},\;
+                      b\,\widehat{D}_{m,k}\right)\right]^{1/p},
+ \label{eq:subtraction}
+\end{equation}
+where $p=1$ gives magnitude subtraction and $p=2$ gives power subtraction,
+$\widehat{D}_{m,k}$ is the estimate of the noise term $\E[|V_{m,k}|^p]$, $a\geq1$
+is the oversubtraction factor \citep{berouti1979}, and $b\geq0$ sets a spectral
+floor. The basic magnitude subtraction with half-wave rectification is the special case
+$p=1$, $a=1$, $b=0$. After subtraction the signal is rebuilt with the
+noisy phase:
+\begin{equation}
+ \hat{S}_{m,k}=|\hat{S}_{m,k}|\exp\{j\arg(Y_{m,k})\}.
+\end{equation}
+The floor is needed because the difference in Equation~\eqref{eq:subtraction}
+can become negative: noise is random, and in one frame it may be larger than its
+average.
+
+The noise estimate is usually the average over the first $M$ frames, which are
+assumed to contain no speech, or it is updated recursively:
+\begin{equation}
+ \widehat{D}_{m,k}=\rho\,\widehat{D}_{m-1,k}+(1-\rho)\,|Y_{m,k}|^p,
+ \qquad 0\leq\rho<1,
+ \label{eq:noiseupdate}
+\end{equation}
+but only in frames that are judged to be noise. If speech frames are included,
+the estimate will contain speech and the method will start to remove speech.
+More robust trackers, such as minimum statistics \citep{martin2001}, avoid the
+need for a separate speech detector.
+
+\subsubsection{Strengths}
+The method has few parameters, needs no training data, and its behavior is easy
+to understand: the noise estimate directly decides how much is removed. The
+cost is small, because it needs only one FFT per frame. This makes it a good
+baseline, and a reasonable choice for simple devices and fairly constant
+background noise.
+
+\subsubsection{Limitations}
+Because the noise estimate is not exact, a few random spectral peaks remain
+after subtraction. They appear and disappear from frame to frame and are heard
+as short tonal sounds, called \emph{musical noise}. Increasing the
+oversubtraction factor $a$ removes more of this residue, but it also damages weak
+speech parts. Raising the floor $b$ makes the residue less tonal, but leaves
+more noise. Neither choice solves the real problem, which is that the method
+cannot tell whether a low-energy bin contains speech or noise.
+
+In changing noise, the smoothing factor $\rho$ in
+Equation~\eqref{eq:noiseupdate} has to be a compromise. A value close to one
+gives a stable estimate that reacts slowly, and a small value reacts fast but is
+easily corrupted by speech. A wrong decision about which frames are noise can
+remove fricatives and other quiet speech sounds. At low SNR the reuse of the
+noisy phase adds another source of distortion. The survey of \citet{yurtay2026}
+reaches the same conclusion: the subtract-and-rectify approach fails for babble
+and street noise.
+
+\subsubsection{Assessment}
+Spectral subtraction is a useful reference system and is acceptable when
+resources are limited and the noise is stable. Good results on stationary
+noise cannot be expected to carry over to competing speech or fast-changing
+noise. Its main weakness is the quality of the noise estimate, not the
+subtraction itself \citep{loizou2013}.

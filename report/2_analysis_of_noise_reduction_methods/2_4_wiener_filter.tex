@@ -1,0 +1,116 @@
+\subsection{Wiener Filtering}
+\label{sec:wiener}
+\subsubsection{Time-Domain Wiener Filter}
+The Wiener filter chooses the filter coefficients that give the smallest
+mean-square error between the output and the clean speech. Take a finite
+impulse response (FIR) filter with $p$ taps:
+\begin{equation}
+ \mathbf{y}_n=[y[n],y[n-1],\ldots,y[n-p+1]]^{\mathsf T},
+ \qquad
+ \hat{s}[n]=\mathbf{w}^{\mathsf T}\mathbf{y}_n.
+\end{equation}
+For zero-mean signals the error and the cost are
+\begin{equation}
+ e[n]=s[n]-\mathbf{w}^{\mathsf T}\mathbf{y}_n,
+ \qquad
+ J(\mathbf{w})=\E[e^2[n]]
+ =\sigma_s^2-2\mathbf{w}^{\mathsf T}\mathbf{r}_{ys}
+ +\mathbf{w}^{\mathsf T}\mathbf{R}_{yy}\mathbf{w},
+\end{equation}
+where $\sigma_s^2=\E[s^2[n]]$, $\mathbf{r}_{ys}=\E[\mathbf{y}_n s[n]]$ is the
+cross-correlation between the input and the clean speech, and
+$\mathbf{R}_{yy}=\E[\mathbf{y}_n\mathbf{y}_n^{\mathsf T}]$ is the input
+autocorrelation matrix. Setting the gradient to zero gives the Wiener -- Hopf
+equations:
+\begin{equation}
+ \mathbf{R}_{yy}\mathbf{w}=\mathbf{r}_{ys},
+ \qquad
+ \mathbf{w}_{\mathrm{opt}}=\mathbf{R}_{yy}^{-1}\mathbf{r}_{ys}.
+\end{equation}
+If the signal is wide-sense stationary, $\mathbf{R}_{yy}$ is a Toeplitz matrix
+\citep{haykin2014,loizou2013}.
+
+For the additive model with uncorrelated speech and noise,
+$\mathbf{R}_{yy}=\mathbf{R}_{ss}+\mathbf{R}_{vv}$ and
+$\mathbf{r}_{ys}=\mathbf{r}_{ss}$, so
+\begin{equation}
+ \mathbf{w}_{\mathrm{opt}}=
+ (\mathbf{R}_{ss}+\mathbf{R}_{vv})^{-1}\mathbf{r}_{ss}.
+\end{equation}
+This shows what the filter needs to know: the correlations of the clean speech
+and of the noise. Neither is directly available in a normal recording, so they
+have to be estimated, usually frame by frame.
+
+\subsubsection{Frequency-Domain Wiener Gain}
+The same idea can be applied to every STFT bin. We look for a gain $G$ with
+$\hat{S}=GY$ that minimizes $J(G)=\E[|S-GY|^2]$. The solution is
+$G_{\mathrm{opt}}=\E[SY^*]/\E[|Y|^2]$. If $S$ and $V$ are zero-mean and
+uncorrelated, it becomes
+\begin{equation}
+ G_{\mathrm{W}}(m,k)=\frac{\Phi_s(m,k)}{\Phi_s(m,k)+\Phi_v(m,k)}
+ =\frac{\xi(m,k)}{1+\xi(m,k)},
+ \label{eq:wienergain}
+\end{equation}
+where $\xi=\Phi_s/\Phi_v$ is the a priori SNR. When $\xi$ is small the gain is
+close to zero, and when $\xi$ is large the gain is close to one
+(\figref{fig:wiener}). The Wiener filter is optimal among linear
+estimators; Gaussian signals are not required for this. If speech and noise are
+jointly Gaussian, the conditional mean is linear, and then the Wiener filter is
+also the best estimator of any kind.
+
+Equation~\eqref{eq:wienergain} treats every frequency bin on its own and
+ignores correlation between bins. The time-domain FIR filter above, on the other
+hand, uses correlation between neighboring samples. The ideal non-causal Wiener
+filter and a practical causal frame-based version are also not the same thing.
+
+\begin{figure}[htbp]
+ \centering
+ \includegraphics[width=\textwidth]{images/wiener_filter.png}
+ \caption{Frequency-domain Wiener filter with decision-directed estimation of
+ the a priori SNR. The previous output frame is fed back to estimate $\xi$ for
+ the current frame.}
+ \label{fig:wiener}
+\end{figure}
+
+\subsubsection{Estimating the Statistics}
+In practice neither $\Phi_s$ nor $\Phi_v$ is known. The noise PSD can be taken
+from noise-only frames or from a tracker like the one in
+Section~\ref{sec:spectral}. A direct estimate of the a priori SNR is
+\begin{equation}
+ \hat{\xi}(m,k)=\max\left(
+ \frac{|Y_{m,k}|^2}{\widehat{\Phi}_v(m,k)+\epsilon}-1,\;0\right),
+ \qquad\epsilon>0,
+\end{equation}
+but it fluctuates strongly from frame to frame. The decision-directed approach
+of \citet{ephraim1984} smooths it using the output of the previous frame:
+\begin{align}
+ \gamma_{m,k}&=\frac{|Y_{m,k}|^2}{\widehat{\Phi}_v(m,k)+\epsilon},\\
+ \hat{\xi}_{m,k}&=\eta\,\frac{|\hat{S}_{m-1,k}|^2}
+ {\widehat{\Phi}_v(m-1,k)+\epsilon}
+ +(1-\eta)\max(\gamma_{m,k}-1,\,0),
+\end{align}
+with a smoothing constant $\eta$ close to one. The paper of Ephraim and Malah
+also describes an MMSE estimator of the spectral amplitude, which has a
+different gain from the Wiener filter. Here only their way of estimating the SNR
+is used.
+
+\subsubsection{Strengths}
+The gain changes smoothly with the SNR, and the criterion behind it is clear.
+No training data are needed, and the frequency-domain version is cheap to
+compute. Because the gain varies gradually, it usually produces less musical noise
+than hard subtraction. Adaptive versions of the Wiener filter, and combinations
+of it with other estimators, are also common \citep{yurtay2026}.
+
+\subsubsection{Limitations and Assessment}
+The Wiener filter is optimal only for its estimator class and only if the
+statistics are right. A wrong noise estimate either leaves noise or removes
+speech. Strong smoothing reacts late at speech onsets and when the noise
+suddenly changes. A minimum squared error is also not the same as the best
+perceived quality or intelligibility, and the noisy phase is still reused.
+
+The Wiener filter is therefore a good classical baseline, especially when
+resources are limited and a transparent method is needed. When it is compared with
+neural models, it should use an estimated noise PSD, not one computed from the
+clean target. A version with the true PSDs (an oracle) can be reported, but it
+must be labeled as such, because it uses information that a real system does not
+have \citep{loizou2013}.

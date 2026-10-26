@@ -1,0 +1,95 @@
+\subsection{Comparative Analysis}
+\label{sec:comparison}
+\subsubsection{What Each Method Needs and Where It Fails}
+\tabref{tab:assumptions} compares the methods by what they need and how
+they typically fail. It does not rank them. The entries describe typical
+implementations, and a particular system can behave differently. ``No training
+data'' does not mean that nothing is estimated: noise statistics or filter
+weights are still estimated from the recording itself.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Qualitative comparison of the reviewed methods.}
+\label{tab:assumptions}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.18\textwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Method & Needs & Main advantage & Typical weakness\\
+\midrule
+Spectral subtraction & Noisy signal, noise spectrum estimate & Simple, cheap, transparent & Musical noise; removal of weak speech\\
+Adaptive LMS/NLMS/RLS & Primary signal and a noise reference & Tracks changes online & Speech in the reference; wrong noise path\\
+Wiener filtering & Noisy signal, speech and noise statistics & Clear optimality criterion & Wrong statistics; speech attenuation\\
+CNN & Training pairs & Local, multi-scale nonlinear model & Unseen conditions; limited context\\
+RNN / LSTM & Training sequences & Temporal state, streaming & Sequential computation; state errors\\
+GAN & Training pairs, discriminator & Realistic output, one forward pass & Unstable training; realistic but wrong speech\\
+Diffusion / flow & Training pairs, sampler & Rich conditional generation & Many steps; output may not match the content\\
+Hybrid & Depends on the parts & Uses strengths of both sides & Error propagation; tuning of several parts\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The clean signal is never known when the system is used. Classical methods
+put prior knowledge into assumptions and smoothing, and neural methods put it
+into learned parameters. Both fail when the assumption is wrong. An outdated noise
+PSD and a speech model that was learned on different data are two forms of the
+same problem: the model does not match the recording in front of it.
+
+\subsubsection{Noise Removal Against Speech Distortion}
+For a fixed gain $G$ and uncorrelated speech and noise, the error splits into two
+parts:
+\begin{equation}
+ \E[|S-GY|^2]=|1-G|^2\,\Phi_s+|G|^2\,\Phi_v.
+ \label{eq:tradeoff}
+\end{equation}
+The first term is speech distortion and the second is the remaining noise.
+Lowering $G$ reduces the second term, but increases the first. The Wiener gain
+finds the best balance for this error measure. Spectral subtraction uses a
+different, usually harder, attenuation rule.
+
+Neural networks can use context to decide whether a component is speech, so they
+can do better than methods that look at each bin alone. This knowledge comes from
+a learned model and not from the clean target itself. If the model is wrong, the
+network may keep noise that sounds like speech or remove unusual speech.
+Generative models add a further risk: they may replace uncertain details with
+plausible ones. Hybrid systems try to reduce these risks by letting a known
+filter do the final step. Listening tests must separate a natural-sounding
+voice from a correct reconstruction of the real speaker and words.
+
+\subsubsection{Computation and Delay}
+For frame-based subtraction or Wiener filtering, the FFT costs about
+$O(N\log N)$ per frame and applying the gain $O(N)$. LMS and NLMS need about
+$O(L)$ operations per sample, and standard RLS needs $O(L^2)$. The cost of CNNs
+and RNNs depends on the number of layers, their widths and the input
+representation, so no general ranking can be given without those details. A
+GAN needs only its generator at inference. A diffusion model repeats the network
+$T$ times, and flow models usually need fewer steps. A hybrid system adds the cost
+of its classical stage to that of its network, but the network can be smaller.
+
+The real-time factor is
+\begin{equation}
+ \mathrm{RTF}=\frac{t_{\mathrm{processing}}}{t_{\mathrm{audio}}}.
+\end{equation}
+A value below one means that the audio is processed faster than it plays,
+but it does not mean that the delay is small. A non-causal model can have a
+low RTF and still need the whole recording before it gives any output. A fair
+comparison should therefore also report the look-ahead, the chunk size, the
+hardware, the memory use and the latency, not only the RTF.
+
+\subsubsection{Choosing a Method}
+\begin{itemize}
+\item \textbf{Stable noise, little computing power, no training data:} a
+tuned Wiener filter or spectral subtraction, with a check of how weak speech
+is treated.
+\item \textbf{A reliable noise reference is available:} NLMS or RLS, with a test
+for speech leaking into the reference.
+\item \textbf{Real-time speech communication:} compact causal CNN or RNN
+systems, or a hybrid such as a network with a classical pitch filter, compared
+with classical baselines under the same delay limit.
+\item \textbf{Offline restoration with the best perceived quality:} GAN,
+diffusion or flow models, compared with a deterministic network, and checked for
+correct words and speaker identity, not only for naturalness.
+\item \textbf{Unknown environments or sensitive recordings:} keep a
+conservative baseline and the original audio, and study failure cases instead
+of relying on one average score.
+\end{itemize}
+These are practical rules of thumb, not statements that one method is always
+better than another.

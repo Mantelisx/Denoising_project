@@ -1,0 +1,71 @@
+\section{Analysis of Noise Reduction Methods}
+\label{sec:analysis}
+
+This section reviews the main ways of reducing noise in a single-channel
+speech recording. It starts with the problem itself and a taxonomy of the
+methods, and then goes through each method: what it assumes, how it works, where
+it is strong, and where it fails. The review is based on the supplied
+literature, mainly the recent survey by \citet{yurtay2026}, and on additional
+papers on hybrid and generative methods.
+
+\input{2_analysis_of_noise_reduction_methods/2_1_foundations}
+
+\subsection{Taxonomy of Noise Reduction Methods}
+\label{sec:taxonomy}
+\citet{yurtay2026} separate three terms that are often mixed up. \emph{Speech
+enhancement} is the general goal: to improve the quality and intelligibility of
+speech in bad acoustic conditions. It also includes tasks such as
+dereverberation and separating several speakers. \emph{Noise reduction} is the
+part of enhancement that lowers the level of unwanted background sound.
+\emph{Denoising} is the computation that does this, for example a network that
+maps a noisy input to a clean output. In this thesis the terms are used in this
+sense.
+
+The methods can be placed into three groups (\figref{fig:taxonomy}):
+\begin{itemize}
+ \item \textbf{Traditional signal processing.} Spectral subtraction, Wiener
+ filtering, adaptive filters (LMS, NLMS, RLS, Kalman) and wavelet thresholding.
+ They are built on statistical assumptions about speech and noise and need no
+ training data.
+ \item \textbf{Deep learning.} Networks that learn the mapping from noisy to
+ clean speech from examples: CNNs and autoencoders, RNNs and LSTMs,
+ transformers, GANs, and diffusion and flow models.
+ \item \textbf{Hybrid methods.} Systems that join the first two groups, or join
+ several network types, so that each part covers the weakness of the other.
+\end{itemize}
+
+\begin{figure}[htbp]
+ \centering
+ \includegraphics[width=0.95\textwidth]{images/taxonomy.png}
+ \caption{Taxonomy of noise reduction methods, following the classification of
+ \citet{yurtay2026}.}
+ \label{fig:taxonomy}
+\end{figure}
+
+Two methods from the traditional group are only mentioned here. Wavelet
+thresholding shrinks small wavelet coefficients, which are assumed to be noise,
+and keeps large ones \citep{donoho1995}. It works well for impulsive
+disturbances, but for speech it usually needs to be combined with another
+method. Independent component analysis separates sources that are statistically
+independent, but it needs several microphones, so it is outside the
+single-channel setting of this work. Transformers and large foundation models
+are also left out of the detailed analysis. They are an important recent
+direction \citep{yurtay2026}, but they rely on the same ideas as the networks
+discussed below: learned time -- frequency modeling, and in some cases generative
+training.
+
+The groups are not strictly separate. A CNN and a GAN, for example, are not
+alternatives of the same kind: the first describes the network structure, the
+second describes how it is trained. A GAN generator can itself be a CNN. In
+the following subsections, each method is therefore described together with the
+typical way it is used.
+
+\input{2_analysis_of_noise_reduction_methods/2_2_spectral_subtraction}
+\input{2_analysis_of_noise_reduction_methods/2_3_adaptive_filters}
+\input{2_analysis_of_noise_reduction_methods/2_4_wiener_filter}
+\input{2_analysis_of_noise_reduction_methods/2_5_cnn}
+\input{2_analysis_of_noise_reduction_methods/2_6_rnn}
+\input{2_analysis_of_noise_reduction_methods/2_7_gan}
+\input{2_analysis_of_noise_reduction_methods/2_8_diffusion}
+\input{2_analysis_of_noise_reduction_methods/2_9_hybrid}
+\input{2_analysis_of_noise_reduction_methods/2_10_comparison}

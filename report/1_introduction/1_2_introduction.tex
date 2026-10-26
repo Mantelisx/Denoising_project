@@ -1,0 +1,34 @@
+\section{Introduction}
+Noise does more than make a recording louder. It can hide weak consonants,
+fill the pauses, change how the speech sounds, and make automatic speech
+recognition less reliable. Removing noise is therefore harder than just making
+the background quieter. A system that deletes a quiet consonant can sound
+cleaner and still carry less information. This matters in hearing aids, phone
+and video calls, transcription and the restoration of old recordings.
+
+The classical approach is based on spectral estimation and adaptive filtering.
+Spectral subtraction estimates the noise spectrum and removes it
+\citep{boll1979}. The Wiener filter minimizes the mean-square error under a
+linear model. Adaptive noise cancelling learns a filter between a noise
+reference and the noise in the main signal \citep{widrow1975}. These methods
+state their assumptions openly. They also show a basic limit: nothing can
+recover information that is not in the recording, unless some extra knowledge is
+added.
+
+Deep learning replaces some of these hand-made assumptions with knowledge learned
+from examples. Convolutional networks find local patterns and recurrent
+networks follow the change of speech over time
+\citep{park2016,fu2017,weninger2015}. Generative adversarial networks and
+diffusion models go further and learn what clean speech looks like in general
+\citep{pascual2017,richter2023}. This knowledge helps when the noise is strong,
+but speech that sounds natural is not always the speech that was really spoken.
+
+Since both groups have clear weaknesses, many recent systems combine them. A
+classical filter may do the first cleaning step, or a network may choose the
+parameters of a classical gain, or several kinds of networks may share one model
+\citep{valin2018,lemercier2023}. A recent survey places traditional, deep
+learning and hybrid methods side by side as the three main families of noise
+reduction \citep{yurtay2026}. This thesis follows the same division. The aim of
+the analysis in Section~\ref{sec:analysis} is to explain how the methods work,
+what each of them assumes, and when it is likely to fail, so that a method can be
+chosen for a given task and tested fairly.
