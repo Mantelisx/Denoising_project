@@ -5,6 +5,9 @@
 /medziagarandom/
 /random/
 /report/out/
+/result/
+/steps/.venv/
+__pycache__/
 /report/fonts/**/*.ttf
 /.vscode/
 /Kalbos signalo gryninimas \[konsp.\] (1).pdf
