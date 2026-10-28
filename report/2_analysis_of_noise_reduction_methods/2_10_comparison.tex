@@ -1,6 +1,6 @@
-\subsection{Comparative Analysis}
+\subsection{Comparative analysis}
 \label{sec:comparison}
-\subsubsection{What Each Method Needs and Where It Fails}
+\subsubsection{What each method needs and where it fails}
 \tabref{tab:assumptions} compares the methods by what they need and how
 they typically fail. It does not rank them. The entries describe typical
 implementations, and a particular system can behave differently. ``No training
@@ -33,7 +33,7 @@ into learned parameters. Both fail when the assumption is wrong. An outdated noi
 PSD and a speech model that was learned on different data are two forms of the
 same problem: the model does not match the recording in front of it.
 
-\subsubsection{Noise Removal Against Speech Distortion}
+\subsubsection{Noise removal against speech distortion}
 For a fixed gain $G$ and uncorrelated speech and noise, the error splits into two
 parts:
 \begin{equation}
@@ -54,7 +54,7 @@ plausible ones. Hybrid systems try to reduce these risks by letting a known
 filter do the final step. Listening tests must separate a natural-sounding
 voice from a correct reconstruction of the real speaker and words.
 
-\subsubsection{Computation and Delay}
+\subsubsection{Computation and delay}
 For frame-based subtraction or Wiener filtering, the FFT costs about
 $O(N\log N)$ per frame and applying the gain $O(N)$. LMS and NLMS need about
 $O(L)$ operations per sample, and standard RLS needs $O(L^2)$. The cost of CNNs
@@ -74,7 +74,7 @@ low RTF and still need the whole recording before it gives any output. A fair
 comparison should therefore also report the look-ahead, the chunk size, the
 hardware, the memory use and the latency, not only the RTF.
 
-\subsubsection{Choosing a Method}
+\subsubsection{Choosing a method}
 \begin{itemize}
 \item \textbf{Stable noise, little computing power, no training data:} a
 tuned Wiener filter or spectral subtraction, with a check of how weak speech

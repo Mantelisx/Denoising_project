@@ -1,4 +1,5 @@
-\subsection{Spectral Subtraction}
+\subsection{Spectral subtraction}
+TODO: would be good for each section to leave some introduction text as it should not be followed by another subsection straight
 \label{sec:spectral}
 \subsubsection{Principle}
 Spectral subtraction is one of the oldest and simplest noise reduction methods
@@ -49,18 +50,16 @@ More robust trackers, such as minimum statistics \citep{martin2001}, avoid the
 need for a separate speech detector.
 
 \subsubsection{Strengths}
-The method has few parameters, needs no training data, and its behavior is easy
-to understand: the noise estimate directly decides how much is removed. The
-cost is small, because it needs one forward transform and one inverse transform
-per frame, plus inexpensive per-bin operations. This makes it a good
-baseline, and a reasonable choice for simple devices and fairly constant
-background noise.
+The method has few parameters, needs no training data. The noise estimate
+directly decides how much is removed. The cost is small, because it needs one
+forward transform and one inverse transform per frame, plus inexpensive per-bin
+operations. 
 
 \subsubsection{Limitations}
 Because the noise estimate is not exact, a few random spectral peaks remain
 after subtraction. They appear and disappear from frame to frame and are heard
-as short tonal sounds, called \emph{musical noise}. Increasing the
-oversubtraction factor $a$ removes more of this residue, but it also damages weak
+as short tonal sounds, called musical noise. Increasing the
+oversubtraction factor $a$ removes more of this residue, but it also worsens weak
 speech parts. Raising the floor $b$ makes the residue less tonal, but leaves
 more noise. Neither choice solves the real problem, which is that the method
 cannot tell whether a low-energy bin contains speech or noise.
@@ -70,13 +69,13 @@ Equation~\eqref{eq:noiseupdate} has to be a compromise. A value close to one
 gives a stable estimate that reacts slowly, and a small value reacts fast but is
 easily corrupted by speech. A wrong decision about which frames are noise can
 remove fricatives and other quiet speech sounds. At low SNR the reuse of the
-noisy phase adds another source of distortion. The survey of \citet{yurtay2026}
-reaches the same conclusion: the subtract-and-rectify approach fails for babble
+noisy phase adds another source of distortion. The subtract-and-rectify approach fails for babble
 and street noise.
 
 \subsubsection{Assessment}
 Spectral subtraction is a useful reference system and is acceptable when
 resources are limited and the noise is stable. Good results on stationary
-noise cannot be expected to carry over to competing speech or fast-changing
-noise. Its main weakness is the quality of the noise estimate, not the
-subtraction itself \citep{loizou2013}.
+noise cannot be expected to carry over to speech or faster changing
+noise patterns. 
+% Its main weakness is the quality of the noise estimate, not the
+% subtraction itself \citep{loizou2013}.

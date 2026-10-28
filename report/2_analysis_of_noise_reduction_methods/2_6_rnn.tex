@@ -1,6 +1,6 @@
-\subsection{Recurrent Neural Networks (RNNs)}
+\subsection{Recurrent neural networks (RNNs)}
 \label{sec:rnn}
-\subsubsection{Modeling Time}
+\subsubsection{Modeling time}
 Speech is a sequence, and what happens in one frame depends on the frames
 before it. A recurrent network keeps a hidden state that summarizes the past and
 updates it at every frame:
@@ -41,7 +41,7 @@ and output gates, and $\mathbf{c}_m$ is the cell state. The gated recurrent unit
 (GRU) is a simpler variant with fewer gates. \citet{weninger2015} show that LSTM
 enhancement improves noise-robust speech recognition.
 
-\subsubsection{Causality and Training}
+\subsubsection{Causality and training}
 An RNN can be trained with the same waveform, spectral or mask losses as a CNN.
 Recurrence describes the network structure, not a special loss. A
 unidirectional RNN looks only at the past and can run frame by frame, if the
@@ -57,7 +57,7 @@ because the state replaces a long input window that would otherwise have to be
 recomputed. The gates can keep or drop information when the acoustic
 conditions change.
 
-\subsubsection{Limitations and Assessment}
+\subsubsection{Limitations and assessment}
 Computation runs frame after frame, so it is harder to parallelize than a CNN,
 and for long sequences this can mean more delay \citep{yurtay2026}. An error in
 the hidden state can last for some time after a burst of noise. Training uses

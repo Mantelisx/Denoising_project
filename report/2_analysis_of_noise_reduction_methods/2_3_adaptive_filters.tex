@@ -1,10 +1,10 @@
-\subsection{Adaptive Filters}
+\subsection{Adaptive filters}
 \label{sec:adaptive}
-\subsubsection{Noise Cancelling with a Reference Signal}
+\subsubsection{Noise cancelling with a reference signal}
 The classic adaptive noise canceller uses two signals \citep{widrow1975}. The
 primary channel contains speech and noise, $d[n]=s[n]+v_0[n]$. The reference
-channel $r[n]$ is picked up near the noise source: it is correlated with
-$v_0[n]$ but ideally contains no speech (\figref{fig:anc}). With an
+channel $r[n]$ is picked up near the noise source, it is correlated with
+$v_0[n]$ (\figref{fig:anc}). With an
 $L$-tap filter and the reference vector
 \begin{equation}
  \mathbf{r}_n=[r[n],r[n-1],\ldots,r[n-L+1]]^\top,
@@ -19,10 +19,11 @@ is the error signal:
 The filter weights are adjusted to minimize $\E[e^2[n]]$. This makes $e[n]$ an
 estimate of the clean speech, because the speech is not correlated with the
 reference and cannot be cancelled. If some speech does leak into the reference
-channel, the filter will cancel part of the speech as well. The position of the
-reference microphone is therefore critical. When the microphones are far from
-the sources, the delay between them must also be handled, which requires longer
-filters.
+channel, the filter will cancel part of the speech as well. 
+% The position of the
+% reference microphone is therefore critical. When the microphones are far from
+% the sources, the delay between them must also be handled, which requires longer
+% filters.
 
 \begin{figure}[htbp]
  \centering
@@ -33,11 +34,12 @@ filters.
  \label{fig:anc}
 \end{figure}
 
-An important point is that the reference signal is extra information. A
-fair comparison with a single-microphone method must take into account the
-additional sensor, its cost, and its placement.
+% An important point is that the reference signal is extra information.
+%  A
+% fair comparison with a single-microphone method must take into account the
+% additional sensor, its cost, and its placement.
 
-\subsubsection{LMS and Normalized LMS}
+\subsubsection{LMS and normalized LMS}
 The least mean squares (LMS) algorithm moves the weights a small step against
 the gradient of the squared error. With the constant factor absorbed into
 $\mu$, the update is
@@ -61,7 +63,7 @@ loud and quiet inputs are treated alike:
  \label{eq:nlms}
 \end{equation}
 
-\subsubsection{Recursive Least Squares}
+\subsubsection{Recursive least squares}
 Recursive least squares (RLS) minimizes a weighted sum of all past errors,
 where older samples count less:
 \begin{equation}
@@ -83,7 +85,7 @@ started as $\delta^{-1}\mathbf{I}$ with a small $\delta>0$. A smaller forgetting
 factor $\lambda$ lets the filter follow changes faster, but it averages over
 fewer samples.
 
-\subsubsection{Single-Channel Variants for Voiced Speech}
+\subsubsection{Single-channel variants for voiced speech}
 When only one microphone is available, there is no reference signal. There are
 two ways around this, which use the fact that
 voiced speech is almost periodic, while noise is not. Let
@@ -127,7 +129,7 @@ methods of Section~\ref{sec:hybrid}.
  \label{fig:comb}
 \end{figure}
 
-\subsubsection{Strengths and Limitations}
+\subsubsection{Strengths and limitations}
 LMS and NLMS need about $O(L)$ operations per sample and little memory, they can
 run in real time and they follow changes in the acoustic path without training
 data. RLS often converges faster for correlated inputs, but needs $O(L^2)$

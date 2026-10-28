@@ -1,16 +1,15 @@
-\subsection{Problem Formulation and Basic Concepts}
+\subsection{Problem formulation and basic concepts}
 \label{sec:foundations}
-\subsubsection{Observation Model}
-In this work we deal with a single microphone. The recording is modeled as the
-sum of clean speech and noise:
+\subsubsection{Observation model}
+The recording is modeled as the sum of clean speech and noise:
 \begin{equation}
  y[n]=s[n]+v[n],
  \label{eq:additive}
 \end{equation}
-where $s[n]$ is the clean speech, $v[n]$ is the additive noise, and $y[n]$ is
-what the microphone actually records. The goal of a noise reduction method is to
-find an estimate $\hat{s}[n]=\mathcal{F}(y;\theta)$ that is as close to $s[n]$
-as possible. Here $\theta$ stands for whatever the method needs: estimated noise
+where $s[n]$ is the clean speech, $v[n]$ is the noise, and $y[n]$ is what the
+microphone records. The goal of a noise reduction method is to find an estimate
+$\hat{s}[n]=\mathcal{F}(y;\theta)$ that is as close to $s[n]$ as possible. Here
+$\theta$ stands for parameter that the method needs, it can be estimated noise
 statistics, filter weights, or the parameters of a trained network.
 \figref{fig:problem} shows this setting.
 
@@ -18,28 +17,27 @@ statistics, filter weights, or the parameters of a trained network.
  \centering
  \includegraphics[width=0.85\textwidth]{images/problem_setting.png}
  \caption{Single-channel noise reduction problem. The method only sees the
- mixture $y(n)$; everything else it needs comes from side information.}
+ mixture $y(n)$ everything else it needs comes from side information.}
  \label{fig:problem}
 \end{figure}
 
-Equation~\eqref{eq:additive} alone cannot be solved. For any signal $a$, the
-pair $(s+a,\,v-a)$ gives exactly the same recording. A method therefore always
-needs something extra: an assumption about the noise, a second microphone, or
-a model of speech learned from data. Which of these extras a method uses is
-the main difference between the methods reviewed below.
+The equation~\eqref{eq:additive} cannot be solved. For any signal $a$, the pair
+$(s+a,\,v-a)$ gives the same recording. Therefore a method always needs
+something extra, for instance, an assumption about the noise, a model of speech
+learned from data could be the example. 
 
 The signal-to-noise ratio (SNR) tells how strong the speech is compared to the
-noise:
+noise (expressed in decibels):
 \begin{equation}
  \mathrm{SNR}=10\log_{10}\frac{\sum_n s^2[n]}{\sum_n v^2[n]}\ \text{dB}.
 \end{equation}
 
-Reverberant speech needs a different model, $y[n]=(h*s)[n]+v[n]$, where $h$ is
-the room impulse response. Removing reverberation is a separate task from
-removing noise. When comparing methods, one must always state which signal is
-the target, $s$ or $h*s$.
+% Reverberant speech needs a different model, $y[n]=(h*s)[n]+v[n]$, where $h$ is
+% the room impulse response. Removing reverberation is a separate task from
+% removing noise. When comparing methods, one must always state which signal is
+% the target, $s$ or $h*s$.
 
-\subsubsection{Time -- Frequency Representation}
+\subsubsection{Time -- frequency representation}
 Most methods do not work on the waveform directly, but on its short-time Fourier
 transform (STFT):
 \begin{equation}
@@ -69,7 +67,7 @@ for speech quality and intelligibility \citep{yurtay2026}. Methods that work on
 the waveform, or that estimate a complex gain, can avoid this, but they are not
 automatically free of phase errors.
 
-\subsubsection{What Does ``Best Estimate'' Mean}
+\subsubsection{Meaning of best estimate}
 If we measure the error by the squared difference, the best possible estimate
 is the conditional mean:
 \begin{equation}
@@ -86,12 +84,13 @@ $\hat{s}\sim p(s\mid y)$. When several clean signals fit the recording equally
 well, these three answers can be very different. This is why a low squared
 error and a natural-sounding result are not the same goal.
 
-\subsubsection{Noise Types and Operating Conditions}
-Stationary noise, such as fan hum, keeps its statistics for a long time. Babble,
-traffic or keyboard clicks do not, and they are much harder. Even noise that is
-stationary within one frame may change over a whole recording.
+\subsubsection{Noise types and operating conditions}
+Stationary noise, such as fan hum, keeps its statistics for a long time. Traffic
+or keyboard clicks do not, and they are much harder as they can change quickly
+in time. Even noise that is stationary within one frame may change over a whole
+recording.
 
-A system is \emph{causal} if it uses only the present and past samples. An
-offline system can also look into the future. Look-ahead, buffering and
-processing time together make up the total delay. These requirements should be
-fixed before methods are compared \citep{loizou2013}.
+A system is causal if it uses the present and past samples \citep{loizou2013}. An
+offline system can also look into the future. 
+% Look-ahead, buffering and processing time together make up the total delay. 
+% These requirements should be fixed before methods are compared.

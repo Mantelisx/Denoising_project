@@ -1,6 +1,6 @@
-\subsection{Wiener Filtering}
+\subsection{Wiener filtering}
 \label{sec:wiener}
-\subsubsection{Time-Domain Wiener Filter}
+\subsubsection{Time-domain Wiener filter}
 The Wiener filter chooses the filter coefficients that give the smallest
 mean-square error between the output and the clean speech. Take a finite
 impulse response (FIR) filter with $p$ taps:
@@ -41,7 +41,7 @@ This shows what the filter needs to know: the correlations of the clean speech
 and of the noise. Neither is directly available in a normal recording, so they
 have to be estimated, usually frame by frame.
 
-\subsubsection{Frequency-Domain Wiener Gain}
+\subsubsection{Frequency-domain Wiener gain}
 The same idea can be applied to every STFT bin. We look for a gain $G$ with
 $\hat{S}=GY$ that minimizes $J(G)=\E[|S-GY|^2]$. The solution is
 $G_{\mathrm{opt}}=\E[SY^*]/\E[|Y|^2]$. If $S$ and $V$ are zero-mean and
@@ -72,7 +72,7 @@ filter and a practical causal frame-based version are also not the same thing.
  \label{fig:wiener}
 \end{figure}
 
-\subsubsection{Estimating the Statistics}
+\subsubsection{Estimating the statistics}
 In practice neither $\Phi_s$ nor $\Phi_v$ is known. The noise PSD can be taken
 from noise-only frames or from a tracker like the one in
 Section~\ref{sec:spectral}. A direct estimate of the a priori SNR is
@@ -101,7 +101,7 @@ compute. Because the gain varies gradually, it usually produces less musical noi
 than hard subtraction. Adaptive versions of the Wiener filter, and combinations
 of it with other estimators, are also common \citep{yurtay2026}.
 
-\subsubsection{Limitations and Assessment}
+\subsubsection{Limitations and assessment}
 The Wiener filter is optimal only for its estimator class and only if the
 statistics are right. A wrong noise estimate either leaves noise or removes
 speech. Strong smoothing reacts late at speech onsets and when the noise

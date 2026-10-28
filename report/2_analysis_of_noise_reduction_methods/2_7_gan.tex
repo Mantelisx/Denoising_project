@@ -1,6 +1,6 @@
-\subsection{Generative Adversarial Networks (GANs)}
+\subsection{Generative adversarial networks (GANs)}
 \label{sec:gan}
-\subsubsection{Conditional Adversarial Training}
+\subsubsection{Conditional adversarial training}
 A GAN trains two networks against each other. The generator
 $G_\theta(y,z)$ takes noisy speech $y$ (and optionally random noise $z$) and
 produces an enhanced signal $\hat{s}$. The discriminator $D_\psi(s,y)$ has to tell
@@ -39,7 +39,7 @@ actual clean signal. If the reconstruction term is too strong, the result is
 smooth and dull. If the adversarial term is too strong, the generator may add
 details that look real but were not in the original utterance.
 
-\subsubsection{Metric-Based Training}
+\subsubsection{Metric-based training}
 A normal discriminator does not optimize any quality score such as PESQ.
 MetricGAN \citep{metricgan2019} trains the discriminator to imitate such a
 score, which does not have to be differentiable, and uses it to guide the
@@ -56,7 +56,7 @@ single forward pass. This is a clear advantage over diffusion models, which need
 many steps. The generator can be a CNN or an RNN, so the method combines
 well with the networks of the previous subsections.
 
-\subsubsection{Limitations and Assessment}
+\subsubsection{Limitations and assessment}
 Training two networks at the same time is unstable and needs careful tuning
 of the balance between the losses \citep{yurtay2026}. The generator can
 collapse to a small set of outputs, and the discriminator can learn features of

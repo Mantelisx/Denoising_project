@@ -1,6 +1,6 @@
-\subsection{Convolutional Neural Networks (CNNs)}
+\subsection{Convolutional neural networks (CNNs)}
 \label{sec:cnn}
-\subsubsection{Structure and Input Representation}
+\subsubsection{Structure and input representation}
 A convolutional layer applies the same small filter to every position of its
 input. In this way it finds local patterns, such as harmonics, onsets or the
 shape of the spectral envelope. For a one-dimensional signal, a causal layer can
@@ -48,7 +48,7 @@ way: waveform in and waveform out. The causal waveform model of
 \citet{defossez2020} follows the encoder -- decoder structure with skip
 connections and runs in real time on a laptop CPU.
 
-\subsubsection{Training Targets and Loss}
+\subsubsection{Training targets and loss}
 There are two common ways to produce the output. A \emph{masking} network
 estimates a gain and applies it to the noisy input, $\hat{S}=M_\theta(Y)\odot Y$,
 for example an ideal-ratio-type mask \citep{wang2014}. A \emph{mapping} network

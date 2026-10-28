@@ -1,6 +1,6 @@
-\subsection{Diffusion and Flow Models}
+\subsection{Diffusion and flow models}
 \label{sec:diffusion}
-\subsubsection{Forward Noising and Learned Reverse Process}
+\subsubsection{Forward noising and learned reverse process}
 A diffusion model learns to undo a noising process that is defined in advance.
 Starting from clean speech $x_0=s$, the forward process adds a little Gaussian
 noise at each step:
@@ -51,7 +51,7 @@ $\sigma_t$ depends on the sampler. Speech diffusion models differ in their
 network, noise schedule and sampler, so this is an example, not the exact update
 of every model.
 
-\subsubsection{Speech-Specific Models}
+\subsubsection{Speech-specific models}
 \citet{lu2021} adapt a diffusion model to speech enhancement. \citet{richter2023}
 use a score-based formulation where the forward process drifts toward the noisy
 speech, and the reverse process starts from noisy speech with added Gaussian
@@ -66,7 +66,7 @@ $\nabla_x\log p_t(x\mid y)$, which a network approximates:
 \end{align}
 where the second equation is integrated backward in time.
 
-\subsubsection{Flow Matching}
+\subsubsection{Flow matching}
 Many reverse steps make diffusion slow. Flow matching \citep{lipman2023} is a
 related approach that replaces the stochastic process with an ordinary
 differential equation (ODE). In its simplest form, a straight path is drawn from a

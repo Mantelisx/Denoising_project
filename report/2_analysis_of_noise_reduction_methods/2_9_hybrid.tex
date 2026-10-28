@@ -1,6 +1,6 @@
-\subsection{Hybrid Methods}
+\subsection{Hybrid methods}
 \label{sec:hybrid}
-\subsubsection{Why Combine Methods}
+\subsubsection{Combine methods}
 The previous subsections show that each family has its own weakness. Classical
 methods are cheap and transparent but cannot follow fast-changing noise.
 Neural networks handle such noise but need data, can be heavy, and can fail on
@@ -22,7 +22,7 @@ Real systems often mix them.
  \label{fig:hybrid}
 \end{figure}
 
-\subsubsection{Cascade: Classical Stage and Neural Network in Series}
+\subsubsection{Cascade: Classical stage and neural network in series}
 In a cascade, one stage produces a rough result and the next stage refines it,
 $\hat{s}=\mathcal{N}_\theta\bigl(\mathcal{C}(y),\,y\bigr)$, where $\mathcal{C}$ is
 a classical block and $\mathcal{N}_\theta$ a network. Examples from the survey are
@@ -55,7 +55,7 @@ part removes the breathing and vocalizing artifacts that diffusion alone can
 generate, and the diffusion part restores the quality that a purely predictive
 model loses. According to the authors, this also allows fewer diffusion steps.
 
-\subsubsection{Parallel Branches and Fusion}
+\subsubsection{Parallel branches and fusion}
 In a parallel design the input is processed by two or more branches that
 look at it differently, and their outputs are merged:
 \begin{equation}
@@ -79,7 +79,7 @@ causal waveform model of \citet{defossez2020} also uses LSTM layers between its
 encoder and decoder. Other examples are CNN plus Bi-LSTM systems and
 transformer-based dual-path networks \citep{yurtay2026}.
 
-\subsubsection{Joint and Iterative Training}
+\subsubsection{Joint and iterative training}
 Here the hybrid structure is in the training, not in the signal path. The
 enhancement model and a downstream system, such as a speech recognizer, are
 trained together with a combined loss
@@ -92,9 +92,6 @@ and not only for a signal-level distance. The LSTM front-ends for recognition
 studied by \citet{weninger2015} belong to this line of work. Another form is
 iterative training, in which a classical estimate and a network refine each
 other in turns.
-
-\subsubsection{Summary of Representative Systems}
-\tabref{tab:hybrid} lists the hybrid systems mentioned above.
 
 \begin{table}[htbp]
 \centering\small
@@ -116,7 +113,7 @@ StoRM & Predictive network, diffusion model & Predictive estimate guides the dif
 \end{tabularx}
 \end{table}
 
-\subsubsection{Strengths and Limitations}
+\subsubsection{Strengths and limitations}
 The main advantage is that each part can do what it is best at. A classical
 stage can remove easy noise cheaply and give the network a better starting
 point, a network can take over the difficult decisions, and a known filter at the
