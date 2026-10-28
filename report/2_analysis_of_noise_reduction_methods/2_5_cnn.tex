@@ -1,44 +1,43 @@
 \subsection{Convolutional neural networks (CNNs)}
 \label{sec:cnn}
 \subsubsection{Structure and input representation}
-A convolutional layer applies the same small filter to every position of its
-input. In this way it finds local patterns, such as harmonics, onsets or the
-shape of the spectral envelope. For a one-dimensional signal, a causal layer can
-be written as
+A convolutional layer applies a learned filter across its input. The filter
+can detect local patterns in a waveform or spectrogram. For a one-dimensional
+signal, a causal layer can be written as
 \begin{equation}
  h^{(\ell)}_c[n]=\phi\!\left(b^{(\ell)}_c+
  \sum_{c'}\sum_{q=0}^{K-1}W^{(\ell)}_{c,c',q}\,
  h^{(\ell-1)}_{c'}[n-d_\ell q]\right),
 \end{equation}
-where $c$ is the channel, $K$ the kernel length, $d_\ell$ the dilation and
-$\phi$ the activation function. Only past samples are used, so the layer is
-causal. A kernel centered on $n$ would also use future samples. A CNN applied to a
-spectrogram convolves over both time and frequency.
+where $c$ is the output channel, $K$ is the kernel length, $d_\ell$ is the
+dilation and $\phi$ is the activation function. This layer uses the current
+sample and past samples, so it is causal. A centered kernel may also use future
+samples. A two-dimensional convolution can be applied across time and frequency
+in a spectrogram.
 
 The part of the input that can influence one output sample is the receptive
 field. For stride-one layers it is
 \begin{equation}
  R=1+\sum_{\ell=1}^{L}(K_\ell-1)\,d_\ell.
 \end{equation}
-It has to be chosen to cover the temporal context that is needed. The
-computation and memory cost depends on how the field is enlarged: dilation can
-expand context without adding per-layer operations, while extra layers or wider
-kernels generally add cost. In a causal network the field uses past context;
-a non-causal implementation may also require additional look-ahead.
+This formula assumes no striding or downsampling. Dilation increases the
+receptive field without increasing the number of kernel weights for a fixed
+kernel size. Additional layers or wider kernels increase the computation.
+In a causal network the field contains present and past samples; a non-causal
+network may also need future samples.
 
-A common CNN denoiser uses an encoder -- decoder form (\figref{fig:cnn}). The
-encoder reduces the resolution step by step and builds more abstract features.
-The decoder restores the resolution. Skip connections pass fine detail
-directly from the encoder to the decoder, so that it is not lost in the
-bottleneck. The same idea is used by denoising autoencoders, which are trained to
-rebuild clean speech from a noisy input through a compressed representation
-\citep{yurtay2026}, and by the U-Net.
+An encoder -- decoder network transforms the input into intermediate features
+and then produces an enhanced output. Skip connections pass encoder features
+to the corresponding decoder layers. \figref{fig:cnn} illustrates this
+structure; a causal waveform-based example is described by
+\citet{defossez2020}.
 
 \begin{figure}[htbp]
  \centering
  \includegraphics[width=\textwidth]{images/cnn_encoder_decoder.png}
- \caption{Convolutional encoder -- decoder with skip connections. The network
- outputs either a mask or a direct estimate of the clean signal.}
+ \caption{Simplified convolutional encoder -- decoder with skip connections,
+ based on the architecture described by \citet{defossez2020}. Depending on the
+ model, the output can be a mask or a direct estimate.}
  \label{fig:cnn}
 \end{figure}
 
@@ -49,12 +48,12 @@ way: waveform in and waveform out. The causal waveform model of
 connections and runs in real time on a laptop CPU.
 
 \subsubsection{Training targets and loss}
-There are two common ways to produce the output. A \emph{masking} network
-estimates a gain and applies it to the noisy input, $\hat{S}=M_\theta(Y)\odot Y$,
-for example an ideal-ratio-type mask \citep{wang2014}. A \emph{mapping} network
-predicts the clean signal directly, $\hat{s}=F_\theta(y)$ or $\hat{S}=F_\theta(Y)$
-\citep{xu2015}. A typical combined loss uses the waveform and the magnitude
-spectra at several resolutions:
+Two output approaches are masking and direct mapping. A \emph{masking} network
+estimates a gain and applies it to the noisy spectrum,
+$\hat{S}=M_\theta(Y)\odot Y$ \citep{wang2014}. A \emph{mapping} network
+predicts the clean signal or spectrum directly \citep{park2016,fu2017}.
+For example, a loss function can combine waveform and magnitude-spectrum
+errors at several resolutions:
 \begin{equation}
  \mathcal{L}(\theta)=\lambda_t\norm{\hat{s}-s}_1+
  \lambda_f\sum_{r\in\mathcal{R}}
@@ -62,34 +61,22 @@ spectra at several resolutions:
        -|\operatorname{STFT}_r(s)|\,}_1,
  \label{eq:cnnloss}
 \end{equation}
-with weights $\lambda_t,\lambda_f\geq0$. This is an example of a modern
-objective of this type, not the exact loss of every network cited. A magnitude
-loss does not check the phase. Complex-spectrum losses or waveform losses can be
-added for that. Training on pairs also assumes that the clean target is aligned
-with the noisy input and really is the speech that is wanted.
+where $\lambda_t,\lambda_f\geq0$ are weights. This equation is an illustrative
+loss, not the exact objective of every cited network. For example,
+\citet{defossez2020} combine time- and frequency-domain losses. A
+magnitude-only loss does not directly measure phase error. Supervised training
+also requires aligned noisy inputs and clean targets.
 
 \subsubsection{Strengths}
-Sharing the filter weights keeps the number of parameters small compared with a
-fully connected network. Convolutions can be computed in parallel, so
-training and offline processing are fast. Dilated and multi-scale layers give a
-wide context without a recurrent loop. Small causal CNNs can run on
-low-power devices, but this depends on the channel widths and on the
-implementation. In addition, the CNN learns a nonlinear model of speech, which
-the classical gains from the previous subsections cannot represent.
+Sharing filter weights can reduce the number of parameters compared with a
+fully connected layer. Convolutions can also be evaluated in parallel across
+positions. The computational cost depends on the architecture and hardware.
+\citet{defossez2020} demonstrate real-time processing on a laptop CPU for their
+particular causal model.
 
 \subsubsection{Limitations}
-A CNN depends on its training data. Noise of a kind it has never seen can be
-taken for speech, and unusual voices or quiet consonants can be removed. A small
-receptive field misses long-term structure. The cost of a large field depends
-on the architecture, and it adds look-ahead only when the model uses future
-context.
-Downsampling can lose detail, and the decoder can add audible artifacts.
-\citet{yurtay2026} also note that plain CNNs have trouble with long-range
-temporal dependencies, unless they use dilation or are combined with other
-layers (Section~\ref{sec:hybrid}).
-
-A CNN should be judged as a particular network trained on particular data, not
-as a method that is better by definition. Its advantage over classical
-filtering is the learned speech model, and its risk is that this model can
-be wrong in a new domain. The evaluation should therefore include microphones
-and noise types that were not in the training set.
+A CNN depends on its training data and may not perform as well on recordings
+from different conditions. A limited receptive field also limits the context
+available to an output. A wider field does not require look-ahead unless it
+includes future samples. Evaluation should include unseen speakers, microphones
+and noise conditions, as well as measurements of delay and speech quality.

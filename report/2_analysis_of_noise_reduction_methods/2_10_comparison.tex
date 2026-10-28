@@ -1,58 +1,52 @@
 \subsection{Comparative analysis}
 \label{sec:comparison}
 \subsubsection{What each method needs and where it fails}
-\tabref{tab:assumptions} compares the methods by what they need and how
-they typically fail. It does not rank them. The entries describe typical
-implementations, and a particular system can behave differently. ``No training
-data'' does not mean that nothing is estimated: noise statistics or filter
-weights are still estimated from the recording itself.
+\tabref{tab:assumptions} compares example implementations of the reviewed
+methods. It is not a ranking: requirements and results depend on the
+individual system. Traditional methods may estimate noise statistics or filter
+weights from the recording even when no training dataset is used.
 
 \begin{table}[htbp]
 \centering\small
-\caption{Qualitative comparison of the reviewed methods.}
+\caption{Qualitative comparison of example implementations of the reviewed methods.}
 \label{tab:assumptions}
 \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.18\textwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
 \toprule
 Method & Needs & Main advantage & Typical weakness\\
 \midrule
-Spectral subtraction & Noisy signal, noise spectrum estimate & Simple, cheap, transparent & Musical noise; removal of weak speech\\
-Adaptive LMS/NLMS/RLS & Primary signal and a noise reference & Tracks changes online & Speech in the reference; wrong noise path\\
-Wiener filtering & Noisy signal, speech and noise statistics & Clear optimality criterion & Wrong statistics; speech attenuation\\
-CNN & Training pairs & Local, multi-scale nonlinear model & Unseen conditions; limited context\\
-RNN / LSTM & Training sequences & Temporal state, streaming & Sequential computation; state errors\\
-GAN & Training pairs, discriminator & Realistic output, one forward pass & Unstable training; realistic but wrong speech\\
-Diffusion / flow & Training pairs, sampler & Rich conditional generation & Many steps; output may not match the content\\
-Hybrid & Depends on the parts & Uses strengths of both sides & Error propagation; tuning of several parts\\
+Spectral subtraction & Noisy signal, noise estimate & Low computational cost & Musical noise; speech attenuation\\
+Adaptive LMS/NLMS/RLS & Primary signal and noise reference & Online filter adaptation & Speech in the reference; estimation error\\
+Wiener filtering & Noisy signal, estimated statistics & Defined mean-square error objective & Inaccurate statistics; speech attenuation\\
+CNN & Training examples & Learned local features & Unseen conditions; limited context\\
+RNN / LSTM & Training sequences & Temporal state & Sequential state updates\\
+GAN & Training pairs and discriminator & Adversarial training objective & Training balance; content errors\\
+Diffusion / flow & Training data and sampler & Conditional generation & Sampling cost; content errors\\
+Hybrid & Depends on the system & Combines processing approaches & Cost and tuning of components\\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-The clean signal is never known when the system is used. Classical methods
-put prior knowledge into assumptions and smoothing, and neural methods put it
-into learned parameters. Both fail when the assumption is wrong. An outdated noise
-PSD and a speech model that was learned on different data are two forms of the
-same problem: the model does not match the recording in front of it.
+At inference, the clean target is generally not available. Traditional methods
+use assumptions and estimated statistics, while neural methods use parameters
+learned from training data. Both can be affected when the recording differs
+from their assumptions or training conditions.
 
 \subsubsection{Noise removal against speech distortion}
-For a fixed gain $G$ and uncorrelated speech and noise, the error splits into two
-parts:
+For a fixed real gain $0\leq G\leq1$ and uncorrelated speech and noise, the
+mean-square error has two parts:
 \begin{equation}
  \E[|S-GY|^2]=|1-G|^2\,\Phi_s+|G|^2\,\Phi_v.
  \label{eq:tradeoff}
 \end{equation}
-The first term is speech distortion and the second is the remaining noise.
-Lowering $G$ reduces the second term, but increases the first. The Wiener gain
-finds the best balance for this error measure. Spectral subtraction uses a
-different, usually harder, attenuation rule.
+The first term represents speech distortion and the second represents residual
+noise. Within this gain range, reducing $G$ reduces residual noise but increases
+speech distortion. Under these assumptions, the Wiener gain minimizes the
+mean-square error.
 
-Neural networks can use context to decide whether a component is speech, so they
-can do better than methods that look at each bin alone. This knowledge comes from
-a learned model and not from the clean target itself. If the model is wrong, the
-network may keep noise that sounds like speech or remove unusual speech.
-Generative models add a further risk: they may replace uncertain details with
-plausible ones. Hybrid systems try to reduce these risks by letting a known
-filter do the final step. Listening tests must separate a natural-sounding
-voice from a correct reconstruction of the real speaker and words.
+Neural models use patterns learned from data, but their output can also contain
+residual noise or speech distortion. Generative outputs should be assessed for
+content preservation as well as naturalness. A natural-sounding result is not
+necessarily an accurate reconstruction of the words that were spoken.
 
 \subsubsection{Computation and delay}
 For frame-based subtraction or Wiener filtering, the FFT costs about
@@ -60,9 +54,10 @@ $O(N\log N)$ per frame and applying the gain $O(N)$. LMS and NLMS need about
 $O(L)$ operations per sample, and standard RLS needs $O(L^2)$. The cost of CNNs
 and RNNs depends on the number of layers, their widths and the input
 representation, so no general ranking can be given without those details. A
-GAN needs only its generator at inference. A diffusion model repeats the network
-$T$ times, and flow models usually need fewer steps. A hybrid system adds the cost
-of its classical stage to that of its network, but the network can be smaller.
+GAN such as SEGAN uses its generator at inference \citep{pascual2017}.
+Iterative diffusion and flow models evaluate a network during sampling; the
+number of evaluations depends on the model and sampler. A hybrid system must
+account for the cost of each of its components.
 
 The real-time factor is
 \begin{equation}
@@ -84,9 +79,8 @@ for speech leaking into the reference.
 \item \textbf{Real-time speech communication:} compact causal CNN or RNN
 systems, or a hybrid such as a network with a classical pitch filter, compared
 with classical baselines under the same delay limit.
-\item \textbf{Offline restoration with the best perceived quality:} GAN,
-diffusion or flow models, compared with a deterministic network, and checked for
-correct words and speaker identity, not only for naturalness.
+\item \textbf{Offline restoration:} compare generative and deterministic
+models, and assess words and speaker identity as well as perceived quality.
 \item \textbf{Unknown environments or sensitive recordings:} keep a
 conservative baseline and the original audio, and study failure cases instead
 of relying on one average score.

@@ -1,71 +1,58 @@
 \subsection{Generative adversarial networks (GANs)}
 \label{sec:gan}
 \subsubsection{Conditional adversarial training}
-A GAN trains two networks against each other. The generator
+A GAN trains two networks together. The generator
 $G_\theta(y,z)$ takes noisy speech $y$ (and optionally random noise $z$) and
 produces an enhanced signal $\hat{s}$. The discriminator $D_\psi(s,y)$ has to tell
 whether a given pair is a real clean signal with its noisy version, or a
-generated one (\figref{fig:gan}). In the original conditional form the
-two networks play the game
+generated one (\figref{fig:gan}). The conditional GAN objective of
+\citet{mirza2014}, written here with speech-enhancement notation, is
 \begin{align}
  \min_\theta\max_\psi\;&
  \E_{s,y}[\log D_\psi(s,y)]\nonumber\\
  &+\E_{y,z}[\log(1-D_\psi(G_\theta(y,z),y))].
  \label{eq:gan}
 \end{align}
-In practice the generator is usually trained with the non-saturating adversarial
-loss plus a reconstruction term:
+One possible generator objective combines a non-saturating adversarial loss
+with a reconstruction term:
 \begin{equation}
  \mathcal{L}_G=-\E_{y,z}[\log D_\psi(G_\theta(y,z),y)]
  +\lambda_{\mathrm{rec}}\,\E_{s,y,z}[\norm{G_\theta(y,z)-s}_1].
 \end{equation}
-Least-squares and Wasserstein versions of the adversarial loss are also used.
-SEGAN \citep{pascual2017} was an early GAN that works directly on
-the waveform; it uses the least-squares form, so Equation~\eqref{eq:gan} is
-only the general idea.
+SEGAN operates directly on the waveform and uses a least-squares adversarial
+objective with a reconstruction term \citep{pascual2017}. The equations above
+illustrate a conditional GAN; they are not SEGAN's exact loss.
 
 \begin{figure}[htbp]
  \centering
  \includegraphics[width=0.95\textwidth]{images/gan.png}
- \caption{Conditional GAN for speech enhancement. The discriminator sees pairs
- of clean and generated signals together with the noisy input, and the
- generator is also pulled toward the clean target by a reconstruction loss.}
+ \caption{Simplified conditional GAN training for speech enhancement, based on
+ \citet{pascual2017}. The discriminator receives clean or generated speech
+ paired with the noisy input.}
  \label{fig:gan}
 \end{figure}
 
-The two loss terms pull in different directions. The discriminator rewards output
-that sounds like real speech, and the reconstruction term keeps it close to the
-actual clean signal. If the reconstruction term is too strong, the result is
-smooth and dull. If the adversarial term is too strong, the generator may add
-details that look real but were not in the original utterance.
+The adversarial term encourages outputs that the discriminator cannot
+distinguish from the training targets. The reconstruction term measures
+distance from the paired clean signal. These objectives can favour different
+outputs, so their weights require validation.
 
 \subsubsection{Metric-based training}
-A normal discriminator does not optimize any quality score such as PESQ.
-MetricGAN \citep{metricgan2019} trains the discriminator to imitate such a
-score, which does not have to be differentiable, and uses it to guide the
-generator. CMGAN \citep{cao2022} follows the same idea with a conformer
-generator working on magnitude and complex spectra. The weakness is that the
-generator can learn to exploit errors of the imitated metric. A better score
-on the optimized metric alone does not prove better listening quality or
-correct content.
+A conventional discriminator is not designed to optimize a specific speech
+quality metric. MetricGAN \citep{metricgan2019} trains a discriminator to
+approximate a chosen metric and uses its output to guide the generator.
+CMGAN \citep{cao2022} applies this idea with a conformer-based generator in
+the time -- frequency domain. A result on one metric should be supplemented
+with other quality and intelligibility measures or listening tests.
 
 \subsubsection{Strengths}
-The adversarial loss discourages over-smoothed output and encourages realistic
-fine structure. After training only the generator is needed, so inference takes a
-single forward pass. This is a clear advantage over diffusion models, which need
-many steps. The generator can be a CNN or an RNN, so the method combines
-well with the networks of the previous subsections.
+The adversarial objective encourages generated outputs to resemble the
+distribution of clean training examples. In SEGAN, the discriminator is used
+during training; the generator produces enhanced speech at inference
+\citep{pascual2017}. Runtime depends on the generator architecture and hardware.
 
 \subsubsection{Limitations and assessment}
-Training two networks at the same time is unstable and needs careful tuning
-of the balance between the losses \citep{yurtay2026}. The generator can
-collapse to a small set of outputs, and the discriminator can learn features of
-the dataset instead of features that matter for perception.
-
-Most importantly, realistic speech is not always correct speech. Possible
-errors are changed consonants, a different timbre of the voice, or invented
-high-frequency detail. These are risks to be tested, not a claim that every GAN
-makes them. For medical, legal or transcription use, an estimator that leaves
-some noise can be a better choice than a strong generative reconstruction.
-GAN-based methods should be evaluated for intelligibility and content
-preservation, and not only for how natural they sound.
+Adversarial training requires both networks and their objectives to be tuned.
+A natural-sounding output does not by itself establish that the original
+words and speaker characteristics have been preserved. Evaluation should
+therefore consider intelligibility and content as well as perceived quality.
