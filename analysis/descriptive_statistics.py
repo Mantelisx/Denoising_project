@@ -9,6 +9,7 @@ import wave
 SPLITS = {
     "test": "noisy_testset_wav",
     "train_56": "noisy_trainset_56spk_wav",
+    "train_28": "noisy_trainset_28spk_wav",
 }
 
 
@@ -45,7 +46,7 @@ def load_audio(data_dir, split_names=None):
     rows = []
     formats = Counter()
     if split_names is None:
-        split_names = SPLITS
+        split_names = ("test", "train_56")
     for split in split_names:
         folder = SPLITS[split]
         path = data_dir / folder
