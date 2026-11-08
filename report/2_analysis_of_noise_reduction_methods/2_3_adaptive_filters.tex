@@ -1,6 +1,5 @@
 \subsection{Adaptive filters}
 \label{sec:adaptive}
-\subsubsection{Noise cancelling with a reference signal}
 The classic adaptive noise canceller uses two signals \citep{widrow1975}. The
 primary channel contains speech and noise, $d[n]=s[n]+v_0[n]$. The reference
 channel $r[n]$ is picked up near the noise source, it is correlated with
@@ -39,7 +38,6 @@ channel, the filter will cancel part of the speech as well.
 % fair comparison with a single-microphone method must take into account the
 % additional sensor, its cost, and its placement.
 
-\subsubsection{LMS and normalized LMS}
 The least mean squares (LMS) algorithm moves the weights a small step against
 the gradient of the squared error. With the constant factor absorbed into
 $\mu$, the update is
@@ -63,7 +61,6 @@ loud and quiet inputs are treated alike:
  \label{eq:nlms}
 \end{equation}
 
-\subsubsection{Recursive least squares}
 Recursive least squares (RLS) minimizes a weighted sum of all past errors,
 where older samples count less:
 \begin{equation}
@@ -85,7 +82,6 @@ started as $\delta^{-1}\mathbf{I}$ with a small $\delta>0$. A smaller forgetting
 factor $\lambda$ lets the filter follow changes faster, but it averages over
 fewer samples.
 
-\subsubsection{Single-channel variants for voiced speech}
 When only one microphone is available, there is no reference signal. There are
 two ways around this, which use the fact that
 voiced speech is almost periodic, while noise is not. Let
@@ -100,6 +96,14 @@ left:
  \qquad
  \hat{g}(n)=x(n)-\hat{s}(n).
 \end{equation}
+
+A related single-channel approach is the adaptive line enhancer. It uses a
+fixed delay rather than estimating a pitch period, and adapts a filter to
+predict the current input from delayed samples. The prediction is used as the
+enhanced output. The idea is to preserve components that remain correlated
+across the delay while reducing less predictable noise. In practice, both
+noise correlation and unpredictable speech can limit its effectiveness
+\citep{widrow1975}. The experiments use an NLMS version of this approach.
 
 \begin{figure}[htbp]
  \centering
@@ -129,7 +133,6 @@ methods of Section~\ref{sec:hybrid}.
  \label{fig:comb}
 \end{figure}
 
-\subsubsection{Strengths and limitations}
 LMS and NLMS need about $O(L)$ operations per sample and little memory, they can
 run in real time and they follow changes in the acoustic path without training
 data. RLS often converges faster for correlated inputs, but needs $O(L^2)$

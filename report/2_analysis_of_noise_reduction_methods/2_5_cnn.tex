@@ -1,6 +1,5 @@
 \subsection{Convolutional neural networks (CNNs)}
 \label{sec:cnn}
-\subsubsection{Structure and input representation}
 A convolutional layer applies a learned filter across its input. The filter
 can detect local patterns in a waveform or spectrogram. For a one-dimensional
 signal, a causal layer can be written as
@@ -23,13 +22,13 @@ field. For stride-one layers it is
 This formula assumes no striding or downsampling. Dilation increases the
 receptive field without increasing the number of kernel weights for a fixed
 kernel size. Additional layers or wider kernels increase the computation.
-In a causal network the field contains present and past samples; a non-causal
+In a causal network the field contains present and past samples. A non-causal
 network may also need future samples.
 
 An encoder -- decoder network transforms the input into intermediate features
 and then produces an enhanced output. Skip connections pass encoder features
 to the corresponding decoder layers. \figref{fig:cnn} illustrates this
-structure; a causal waveform-based example is described by
+structure. A causal waveform-based example is described by
 \citet{defossez2020}.
 
 \begin{figure}[htbp]
@@ -47,7 +46,6 @@ way: waveform in and waveform out. The causal waveform model of
 \citet{defossez2020} follows the encoder -- decoder structure with skip
 connections and runs in real time on a laptop CPU.
 
-\subsubsection{Training targets and loss}
 Two output approaches are masking and direct mapping. A \emph{masking} network
 estimates a gain and applies it to the noisy spectrum,
 $\hat{S}=M_\theta(Y)\odot Y$ \citep{wang2014}. A \emph{mapping} network
@@ -67,14 +65,12 @@ loss, not the exact objective of every cited network. For example,
 magnitude-only loss does not directly measure phase error. Supervised training
 also requires aligned noisy inputs and clean targets.
 
-\subsubsection{Strengths}
 Sharing filter weights can reduce the number of parameters compared with a
 fully connected layer. Convolutions can also be evaluated in parallel across
 positions. The computational cost depends on the architecture and hardware.
 \citet{defossez2020} demonstrate real-time processing on a laptop CPU for their
 particular causal model.
 
-\subsubsection{Limitations}
 A CNN depends on its training data and may not perform as well on recordings
 from different conditions. A limited receptive field also limits the context
 available to an output. A wider field does not require look-ahead unless it

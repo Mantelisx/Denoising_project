@@ -1,6 +1,5 @@
 \subsection{Recurrent neural networks (RNNs)}
 \label{sec:rnn}
-\subsubsection{Modeling time}
 Speech can be processed as a sequence of frames. A recurrent network updates a
 hidden state for each frame using the current input and the previous state. A
 simple RNN can be written as
@@ -42,20 +41,17 @@ and output gates, and $\mathbf{c}_m$ is the cell state. The gated recurrent unit
 (GRU) is another gated recurrent architecture. DTLN uses LSTM layers in two
 successive enhancement stages \citep{westhausen2020}.
 
-\subsubsection{Causality and training}
 An RNN can use waveform, spectral or mask-based training objectives.
 A unidirectional RNN uses the current and previous inputs. It can process
 frames sequentially when feature extraction and reconstruction are also
-causal. A bidirectional LSTM uses context in both directions; processing
+causal. A bidirectional LSTM uses context in both directions. Processing
 therefore requires future frames, either for the full recording or within a
 chunk. Its latency depends on the implementation.
 
-\subsubsection{Strengths}
 The hidden state provides temporal context without requiring the complete
 recording as input. Gated units control the information passed between frames.
 \citet{westhausen2020} report frame-by-frame real-time processing for DTLN.
 
-\subsubsection{Limitations and assessment}
 Recurrent state updates depend on the previous frame, which limits
 parallelization across time. State initialization and resets can also affect the
 output. A comparison should report how state is handled, the available future

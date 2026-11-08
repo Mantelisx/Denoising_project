@@ -12,7 +12,9 @@ The classical methods are based on spectral estimation and adaptive filtering.
 Spectral subtraction estimates the noise spectrum and removes it
 \citep{boll1979}. The Wiener filter minimizes the mean-square error under a
 linear model. Adaptive noise cancelling filters can adjust their own parameters
-automatically \citep{widrow1975}. They also show a basic aspect of noise
+automatically \citep{widrow1975}. Wavelet thresholding reduces small
+coefficients in a multi-scale representation \citep{donoho1995}. These
+methods also show a basic aspect of noise
 reduction that nothing can recover information which does not exist in the
 recording, unless some extra knowledge is added. In other words, noise filtering
 is also dependant on audio content.
@@ -20,15 +22,15 @@ is also dependant on audio content.
 Deep learning replaces some of these assumptions with patterns learned from
 audio examples. Convolutional networks find local patterns and recurrent
 networks learns from the change of speech over time \citep{park2016, fu2017,
-weninger2015}. Generative networks and diffusion models learns what a clean
-speech would look like in general and try to adapt it \citep{pascual2017,
-richter2023}. This functionality can help when the noise is strong, but speech
+weninger2015}. Generative networks learn what a clean
+speech would look like in general and try to adapt it \citep{pascual2017}.
+This functionality can help when the noise is strong, but speech
 that sounds natural is not always the speech that was really spoken.
 
 DECIDE if below sentences about hybrid stuff is needed
 Both groups have their own characteristics. A classical filter may do the first
 cleaning step, or a network may choose the parameters of a classical gain, or
-several kinds of networks may share one model \citep{valin2018, lemercier2023}.
+several kinds of networks may share one model \citep{valin2018}.
 A recent survey shows traditional, deep learning and hybrid methods side by side
 as the three main families of noise reduction \citep{yurtay2026}. This thesis
 follows the same division (TODO: ARE YOU SURE? delete later if not needed?). The

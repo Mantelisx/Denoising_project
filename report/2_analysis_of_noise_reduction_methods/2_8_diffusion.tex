@@ -1,6 +1,5 @@
 \subsection{Diffusion and flow models}
 \label{sec:diffusion}
-\subsubsection{Forward noising and learned reverse process}
 The denoising diffusion probabilistic model of \citet{ho2020} defines a
 forward process that adds Gaussian noise to data over several steps. For a
 clean speech signal $x_0=s$, an analogous process is
@@ -16,7 +15,7 @@ at any step can be written directly:
  \qquad\epsilon\sim\mathcal{N}(0,\mathbf{I}).
  \label{eq:forwarddiffusion}
 \end{equation}
-This artificial process is used during training; it is not a model of every
+This artificial process is used during training. It is not a model of every
 type of acoustic noise. In a conditional extension, a network
 $\epsilon_\theta$ can be trained to predict the added noise from $x_t$, the
 step $t$ and the noisy recording $y$:
@@ -52,7 +51,6 @@ where $z_t\sim\mathcal{N}(0,\mathbf{I})$ for earlier steps and $z_t=0$ at the
 last step. The choice of $\sigma_t$ depends on the sampler. Other speech
 diffusion models use different forward and reverse processes.
 
-\subsubsection{Speech-specific models}
 \citet{lu2021} adapt a diffusion model to speech enhancement. \citet{richter2023}
 use a score-based formulation where the forward process drifts toward the noisy
 speech, and the reverse process starts from noisy speech with added Gaussian
@@ -67,7 +65,6 @@ $\nabla_x\log p_t(x\mid y)$, which a network approximates:
 \end{align}
 where the second equation is integrated backward in time.
 
-\subsubsection{Flow matching}
 Flow matching \citep{lipman2023} trains a velocity field for a continuous
 generative flow, which is sampled by solving an ordinary differential equation
 (ODE). As an illustrative conditional extension, a straight path can be defined
@@ -85,14 +82,12 @@ The number of solver evaluations depends on the model, solver and required
 quality. The original flow-matching paper studies general generative modelling,
 not this particular speech-conditioned objective.
 
-\subsubsection{Strengths}
 Conditional generative models can produce different outputs for the same
 recording. This does not guarantee that a generated output matches the
 original speech. \citet{richter2023} evaluate their model across datasets and
 in a listening test. Their results describe the tested model and conditions,
 not every diffusion model.
 
-\subsubsection{Limitations}
 If the sampler needs $T$ evaluations of the network, the cost is about
 $T\,C_\theta$, where $C_\theta$ is the cost of one evaluation. The steps
 run sequentially. Different samplers and step counts can change both quality

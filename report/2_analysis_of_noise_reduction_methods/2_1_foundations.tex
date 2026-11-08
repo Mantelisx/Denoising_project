@@ -1,6 +1,5 @@
 \subsection{Problem formulation and basic concepts}
 \label{sec:foundations}
-\subsubsection{Observation model}
 The recording is modeled as the sum of clean speech and noise:
 \begin{equation}
  y[n]=s[n]+v[n],
@@ -37,7 +36,6 @@ noise (expressed in decibels):
 % removing noise. When comparing methods, one must always state which signal is
 % the target, $s$ or $h*s$.
 
-\subsubsection{Time -- frequency representation}
 Most methods do not work on the waveform directly, but on its short-time Fourier
 transform (STFT):
 \begin{equation}
@@ -67,7 +65,6 @@ for speech quality and intelligibility \citep{yurtay2026}. Methods that work on
 the waveform, or that estimate a complex gain, can avoid this, but they are not
 automatically free of phase errors.
 
-\subsubsection{Meaning of best estimate}
 If we measure the error by the squared difference, the best possible estimate
 is the conditional mean:
 \begin{equation}
@@ -84,7 +81,6 @@ $\hat{s}\sim p(s\mid y)$. When several clean signals fit the recording equally
 well, these three answers can be very different. This is why a low squared
 error and a natural-sounding result are not the same goal.
 
-\subsubsection{Noise types and operating conditions}
 Stationary noise, such as fan hum, keeps its statistics for a long time. Traffic
 or keyboard clicks do not, and they are much harder as they can change quickly
 in time. Even noise that is stationary within one frame may change over a whole

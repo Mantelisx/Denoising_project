@@ -1,14 +1,12 @@
 \subsection{Hybrid methods}
 TODO: do we need? im not sure w this.
 \label{sec:hybrid}
-\subsubsection{Combining methods}
 Hybrid systems combine different processing methods or network structures.
 The combination can use traditional signal processing with a neural network,
 or use several neural components in the same system. The following examples
-show different ways to combine these components; they do not imply that every
+show different ways to combine these components. They do not imply that every
 combination improves performance.
 
-\subsubsection{Signal processing and neural networks}
 \citet{valin2018} combine a recurrent network with a pitch filter in RNNoise.
 The network estimates gains for frequency bands, and the pitch filter
 attenuates noise between pitch harmonics. In the reported evaluation, the
@@ -23,7 +21,6 @@ $G=\hat{\xi}/(1+\hat{\xi})$ \citep{nicolson2019}. The gain is interpretable,
 but an error in the estimated ratio can still lead to speech distortion or
 residual noise.
 
-\subsubsection{Combining neural stages and representations}
 DTLN combines two LSTM-based processing stages \citep{westhausen2020}. The
 first stage estimates a mask in the short-time Fourier transform (STFT)
 domain. Its output is reconstructed using the noisy phase. The second stage
@@ -52,15 +49,16 @@ uses a learned signal representation to produce the final estimate.
 Other systems combine different neural components. DCCRN combines a
 convolutional encoder -- decoder and recurrent layers for complex-valued
 spectral processing \citep{hu2020}. CMGAN uses a conformer-based generator and
-a metric discriminator; its decoder estimates magnitude and complex spectra
+a metric discriminator. Its decoder estimates magnitude and complex spectra
 and combines them for reconstruction \citep{cao2022}. These are different
 architectures, so their results should be compared under the same test
-conditions.
+conditions. \tabref{tab:hybrid} summarizes these examples.
 
 \begin{table}[htbp]
-\centering\small
+\centering
 \caption{Examples of combined speech-enhancement methods.}
 \label{tab:hybrid}
+\small
 \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
 \toprule
 System & Components & Combination\\
@@ -73,7 +71,6 @@ CMGAN \citep{cao2022} & Conformer generator and metric discriminator & Spectral 
 \end{tabularx}
 \end{table}
 
-\subsubsection{Strengths and limitations}
 Combining components lets a system use different representations or processing
 operations. For example, DTLN uses both an STFT and a learned representation,
 while RNNoise combines learned gains with pitch filtering. The effect of each

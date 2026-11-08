@@ -1,19 +1,20 @@
 \begin{abstract}
-Speech denoising task main goal is to remove unwanted sound from a recording
-while keeping the speech understandable. This paper looks at methods following
-the taxonomy: traditional signal processing, deep learning and hybrid methods(TO
-BE DECIDED). The traditional methods are spectral subtraction, adaptive
-filtering and Wiener filtering. The deep learning methods are convolutional and
-recurrent networks, generative adversarial networks, and diffusion and flow
-models. Hybrid methods combine classical signal processing with learned models
-or combine different network types. For each method, the review explains its
-mathematical idea, required information and computational cost. Classical
-methods are cheap and easy to understand, but they can struggle to adapt when
-the noise changes quickly. Neural network methods learn a model of speech from
-data, therefore it depends on the training data. Generative methods can produce
-natural speech that is not the real speech that was actually spoken. Hybrid
-methods keeps the strengths and downsides of both sides.
+Speech denoising aims to remove unwanted sound from a recording while keeping
+the speech understandable. This thesis reviews traditional signal processing,
+deep learning and hybrid methods. Traditional methods include spectral
+subtraction, adaptive filtering, Wiener filtering and wavelet thresholding.
+Deep learning methods include convolutional and recurrent networks, and
+generative adversarial networks. Hybrid methods combine different processing
+methods or network types. The review describes how these methods work, what
+information they need and their computational cost.
+
+The experiments compare selected methods on 824 noisy speech recordings from
+two speakers. The recurrent network achieved the best average scores on most
+of the measures used. Some methods improved the signal-to-noise ratio but
+reduced the predicted intelligibility of speech. The results show that a
+better signal-to-noise ratio does not always mean speech is easier to
+understand. These findings apply to the tested recordings.
 \end{abstract}
-\noindent\textbf{Keywords:} noise reduction; spectral
-subtraction; adaptive filtering; Wiener filter; CNN; RNN; GAN; diffusion; hybrid
+\noindent\textbf{Keywords:} noise reduction, spectral
+subtraction, adaptive filtering, Wiener filter, wavelet thresholding, CNN, RNN, GAN, hybrid
 methods.

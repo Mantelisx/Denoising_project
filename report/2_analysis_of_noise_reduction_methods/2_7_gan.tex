@@ -1,6 +1,5 @@
 \subsection{Generative adversarial networks (GANs)}
 \label{sec:gan}
-\subsubsection{Conditional adversarial training}
 A GAN trains two networks together. The generator
 $G_\theta(y,z)$ takes noisy speech $y$ (and optionally random noise $z$) and
 produces an enhanced signal $\hat{s}$. The discriminator $D_\psi(s,y)$ has to tell
@@ -21,7 +20,7 @@ with a reconstruction term:
 \end{equation}
 SEGAN operates directly on the waveform and uses a least-squares adversarial
 objective with a reconstruction term \citep{pascual2017}. The equations above
-illustrate a conditional GAN; they are not SEGAN's exact loss.
+illustrate a conditional GAN. They are not SEGAN's exact loss.
 
 \begin{figure}[htbp]
  \centering
@@ -37,7 +36,6 @@ distinguish from the training targets. The reconstruction term measures
 distance from the paired clean signal. These objectives can favour different
 outputs, so their weights require validation.
 
-\subsubsection{Metric-based training}
 A conventional discriminator is not designed to optimize a specific speech
 quality metric. MetricGAN \citep{metricgan2019} trains a discriminator to
 approximate a chosen metric and uses its output to guide the generator.
@@ -45,13 +43,11 @@ CMGAN \citep{cao2022} applies this idea with a conformer-based generator in
 the time -- frequency domain. A result on one metric should be supplemented
 with other quality and intelligibility measures or listening tests.
 
-\subsubsection{Strengths}
 The adversarial objective encourages generated outputs to resemble the
 distribution of clean training examples. In SEGAN, the discriminator is used
-during training; the generator produces enhanced speech at inference
+during training. The generator produces enhanced speech at inference
 \citep{pascual2017}. Runtime depends on the generator architecture and hardware.
 
-\subsubsection{Limitations and assessment}
 Adversarial training requires both networks and their objectives to be tuned.
 A natural-sounding output does not by itself establish that the original
 words and speaker characteristics have been preserved. Evaluation should

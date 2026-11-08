@@ -1,7 +1,5 @@
 \subsection{Spectral subtraction}
-TODO: would be good for each section to leave some introduction text as it should not be followed by another subsection straight
 \label{sec:spectral}
-\subsubsection{Principle}
 Spectral subtraction is one of the oldest and simplest noise reduction methods
 \citep{boll1979}. The idea is to estimate the noise spectrum while the speaker is
 silent, and then subtract it from the spectrum of every frame. The phase of the
@@ -49,13 +47,11 @@ the estimate will contain speech and the method will start to remove speech.
 More robust trackers, such as minimum statistics \citep{martin2001}, avoid the
 need for a separate speech detector.
 
-\subsubsection{Strengths}
 The method has few parameters, needs no training data. The noise estimate
 directly decides how much is removed. The cost is small, because it needs one
 forward transform and one inverse transform per frame, plus inexpensive per-bin
 operations. 
 
-\subsubsection{Limitations}
 Because the noise estimate is not exact, a few random spectral peaks remain
 after subtraction. They appear and disappear from frame to frame and are heard
 as short tonal sounds, called musical noise. Increasing the
@@ -72,7 +68,6 @@ remove fricatives and other quiet speech sounds. At low SNR the reuse of the
 noisy phase adds another source of distortion. The subtract-and-rectify approach fails for babble
 and street noise.
 
-\subsubsection{Assessment}
 Spectral subtraction is a useful reference system and is acceptable when
 resources are limited and the noise is stable. Good results on stationary
 noise cannot be expected to carry over to speech or faster changing

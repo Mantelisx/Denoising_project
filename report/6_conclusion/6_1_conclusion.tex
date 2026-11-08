@@ -3,18 +3,16 @@ Speech denoising is an estimation problem with missing information, not just
 the removal of background energy. Spectral subtraction is cheap and easy to
 follow, but it depends strongly on the noise estimate and can leave musical
 noise. Adaptive filtering cancels noise online when a good noise reference
-exists; LMS/NLMS and RLS differ in how fast they adapt and how much they cost.
+exists. LMS/NLMS and RLS differ in how fast they adapt and how much they cost.
 The Wiener filter is a clear linear-MMSE baseline, but in practice its value
 depends on how well the speech and noise statistics are estimated.
+Wavelet thresholding reduces small coefficients, but its performance depends
+on the wavelet and the threshold used.
 
 CNNs and RNNs learn nonlinear models of speech and its time structure, but their
 results depend on the training data, the architecture and the allowed delay.
 GANs bring learned perceptual objectives and a fast single-pass generator, at
 the price of unstable training and the risk of realistic but wrong output.
-Diffusion and flow models generate speech step by step and give flexible
-conditional restoration, but their cost, randomness and fidelity to the
-original content must be checked for each application.
-
 Hybrid methods join the two worlds. Examples include a classical front end with a
 network behind it, a network that sets the parameters of a classical gain, and
 systems that combine several network types or a predictive and a generative

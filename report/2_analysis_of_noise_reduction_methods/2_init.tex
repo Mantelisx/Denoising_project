@@ -24,7 +24,7 @@ The methods can be placed into three groups (\figref{fig:taxonomy}):
  training data.
  \item \textbf{Deep learning:} networks that learn the mapping from noisy to
  clean speech from examples are CNNs, RNNs and LSTMs,
- transformers, GANs, and diffusion and flow models.
+ transformers and GANs.
  \item \textbf{Hybrid methods:} systems that join the first two groups, or join
  several network types, so that each part covers the weakness of the other.
 \end{itemize}
@@ -36,11 +36,7 @@ TODO:REMOVE IF TOO MUCH
  \label{fig:taxonomy}
 \end{figure}
 
-Two methods from the traditional group are mentioned here. Wavelet
-thresholding shrinks small wavelet coefficients, which are assumed to be noise,
-and keeps large ones \citep{donoho1995}. Its effectiveness for speech depends on
-how well the chosen transform and threshold separate speech from noise, so it is
-often combined with other processing. Independent component analysis separates
+Independent component analysis separates
 sources that are statistically independent, conventional audio source
 separation uses multiple microphones, so it is outside the
 single-channel setting of this work.
@@ -59,9 +55,9 @@ typical way it is used.
 \input{2_analysis_of_noise_reduction_methods/2_2_spectral_subtraction}
 \input{2_analysis_of_noise_reduction_methods/2_3_adaptive_filters}
 \input{2_analysis_of_noise_reduction_methods/2_4_wiener_filter}
+\input{2_analysis_of_noise_reduction_methods/2_4_wavelet}
 \input{2_analysis_of_noise_reduction_methods/2_5_cnn}
 \input{2_analysis_of_noise_reduction_methods/2_6_rnn}
 \input{2_analysis_of_noise_reduction_methods/2_7_gan}
-\input{2_analysis_of_noise_reduction_methods/2_8_diffusion}
 \input{2_analysis_of_noise_reduction_methods/2_9_hybrid}
 \input{2_analysis_of_noise_reduction_methods/2_10_comparison}
