@@ -3,11 +3,15 @@
 import json
 
 from analysis.experiment_utils import ROOT, SAMPLE_RATE, evaluate_methods, experiment_splits
-from steps.denoise_lib.filters import spectral_subtraction, wiener_decision_directed
+from steps.denoise_lib.filters import (
+    adaptive_line_enhancer, spectral_subtraction, wavelet_threshold, wiener_decision_directed,
+)
 
 
 NEURAL_METHODS = {"cnn_2d", "rnn", "gan"}
 FILTER_METHODS = {
+    "adaptive_nlms": lambda noisy: adaptive_line_enhancer(noisy, SAMPLE_RATE),
+    "wavelet": lambda noisy: wavelet_threshold(noisy, SAMPLE_RATE),
     "wiener": lambda noisy: wiener_decision_directed(noisy, SAMPLE_RATE),
     "spectral_subtraction_mild": lambda noisy: spectral_subtraction(
         noisy, SAMPLE_RATE, p=2, a=1.0, b=0.05
