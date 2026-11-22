@@ -27,7 +27,7 @@ equations:
  \mathbf{w}_{\mathrm{opt}}=\mathbf{R}_{yy}^{-1}\mathbf{r}_{ys}.
 \end{equation}
 If the signal is wide-sense stationary, $\mathbf{R}_{yy}$ is a Toeplitz matrix
-\citep{haykin2014,loizou2013}.
+\citep{haykin2014}.
 
 For the additive model with uncorrelated speech and noise,
 $\mathbf{R}_{yy}=\mathbf{R}_{ss}+\mathbf{R}_{gg}$ and
@@ -108,4 +108,4 @@ resources are limited and a transparent method is needed. When it is compared wi
 neural models, it should use an estimated noise PSD, not one computed from the
 clean target. A version with the true PSDs (an oracle) can be reported, but it
 must be labeled as such, because it uses information that a real system does not
-have \citep{loizou2013}.
+have.

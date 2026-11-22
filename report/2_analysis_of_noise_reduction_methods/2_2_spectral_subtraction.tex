@@ -4,8 +4,7 @@ Spectral subtraction is one of the oldest and simplest denoising methods
 \citep{boll1979}. The idea is to estimate the noise spectrum while the speaker is
 silent, and then subtract it from the spectrum of every frame. The phase of the
 noisy signal is kept, and the result is converted back to a waveform
-(\figref{fig:specsub}).
-
+A key assumption is that the noise is stationary (\figref{fig:specsub}).
 \begin{figure}[htbp]
  \centering
  \includegraphics[width=\textwidth]{images/spectral_subtraction.png}
@@ -73,4 +72,4 @@ resources are limited and the noise is stable. Good results on stationary
 noise cannot be expected to carry over to speech or faster changing
 noise patterns. 
 % Its main weakness is the quality of the noise estimate, not the
-% subtraction itself \citep{loizou2013}.
+% subtraction itself.

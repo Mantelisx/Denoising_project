@@ -1,12 +1,12 @@
 \subsection{Problem formulation and basic concepts}
 \label{sec:foundations}
-The recording is modeled as the sum of clean speech and noise:
+The interaction between speech and noise can be modeled as the sum:
 \begin{equation}
  y[n]=s[n]+g[n],
  \label{eq:additive}
 \end{equation}
 where $s[n]$ is the clean speech, $g[n]$ is the additive noise, and $y[n]$ is what the
-microphone records. The goal of a denoising method is to find an estimate
+microphone input. The goal of a denoising method is to find an estimate
 $\hat{s}[n]=\mathcal{F}(y;\theta)$ that is as close to $s[n]$ as possible. Here
 $\theta$ stands for parameter that the method needs, it can be estimated noise
 statistics, filter weights, or the parameters of a trained network.
@@ -15,21 +15,18 @@ statistics, filter weights, or the parameters of a trained network.
 \begin{figure}[htbp]
  \centering
  \includegraphics[width=0.85\textwidth]{images/problem_setting.png}
- \caption{Single-channel denoising problem. The method only sees the
- mixture $y(n)$; everything else it needs comes from side information.}
+ \caption{Single-channel denoising diagram.}
  \label{fig:problem}
 \end{figure}
 
-The equation~\eqref{eq:additive} cannot be solved. For any signal $a$, the pair
-$(s+a,\,g-a)$ gives the same recording. Therefore a method always needs
-something extra, for instance, an assumption about the noise, a model of speech
-learned from data could be the example. 
-
-The signal-to-noise ratio (SNR) tells how strong the speech is compared to the
-noise (expressed in decibels):
+The signal-to-noise ratio (SNR) defines the noise level in the target signal:
 \begin{equation}
- \mathrm{SNR}=10\log_{10}\frac{\sum_n s^2[n]}{\sum_n g^2[n]}\ \text{dB}.
+ \mathrm{SNR}=10\log_{10}\frac{S_s(\omega)}{S_g(\omega)}\ \text{dB}.
 \end{equation}
+Here, $S_s(\omega)$ and $S_g(\omega)$ are the power spectral densities of the
+desired speech signal and noise, respectively. A higher SNR means that the
+desired signal dominates the noise more strongly, in other words the signal
+contains less noise.
 
 % Reverberant speech needs a different model, $y[n]=(h*s)[n]+g[n]$, where $h$ is
 % the room impulse response. Removing reverberation is a separate task from
@@ -41,7 +38,7 @@ transform (STFT):
 \begin{equation}
  Y_{m,k}=\sum_n y[n]\,w[n-mH]\,\exp(-j2\pi kn/N),
 \end{equation}
-where $m$ is the frame index, $k$ the frequency bin, $w$ the window, $H$ the hop
+where $m$ is the frame index, $k$ the frequency bin, $w$ the window function, $H$ the hop
 size and $N$ the transform length. The STFT is linear, so
 $Y_{m,k}=S_{m,k}+G_{m,k}$. If speech and noise are uncorrelated, their power
 spectral densities (PSDs) roughly add up:
@@ -71,22 +68,11 @@ is the conditional mean:
  \hat{s}_{\mathrm{MMSE}}(y)=\E[s\mid y].
 \end{equation}
 Restricting the estimate to be a linear function of $y$ gives the Wiener
-filter, which is generally worse than this nonlinear optimum. Another choice is
-the most probable clean signal (MAP):
-\begin{equation}
- \hat{s}_{\mathrm{MAP}}=\arg\max_s p(s\mid y)=\arg\max_s p(y\mid s)\,p(s).
-\end{equation}
-A generative estimator may instead draw a random sample
-$\hat{s}\sim p(s\mid y)$. When several clean signals fit the recording equally
-well, these three answers can be very different. This is why a low squared
-error and a natural-sounding result are not the same goal.
+filter.
 
 Stationary noise, such as fan hum, keeps its statistics for a long time. Traffic
 or keyboard clicks do not, and they are much harder as they can change quickly
-in time. Even noise that is stationary within one frame may change over a whole
-recording.
-
-A system is causal if it uses the present and past samples \citep{loizou2013}. An
-offline system can also look into the future. 
+in time. Even noise that is stationary within one frame may change over the
+entire input signal. A system is causal if it uses the present and past samples.
 % Look-ahead, buffering and processing time together make up the total delay. 
 % These requirements should be fixed before methods are compared.

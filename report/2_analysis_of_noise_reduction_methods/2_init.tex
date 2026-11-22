@@ -4,7 +4,7 @@
 A signal is a measurable quantity that changes over time. A digital audio signal
 is a sequence of samples representing recorded sound. A single-channel recording
 contains one stream of audio samples. Denoising is the process where the
-unwanted background sound is reduced in an audio signal while preserving the
+unwanted sound is reduced in an audio signal while preserving the
 speech as much as possible.
 This section reviews methods for denoising single-channel speech recordings.
 
@@ -12,10 +12,10 @@ This section reviews methods for denoising single-channel speech recordings.
 
 \subsection{Taxonomy of denoising methods}
 \label{sec:taxonomy}
-\citet{yurtay2026} describe speech enhancement as the broad goal of improving
-speech quality and intelligibility in difficult acoustic conditions. In this
-thesis, denoising refers to methods that reduce unwanted sound, such as a
-network that maps a noisy input to a clean output.
+\citet{yurtay2026} describe speech enhancement as the general goal of improving
+speech quality and intelligibility in difficult acoustic conditions. Denoising
+is the part of enhancement that lowers the level of unwanted sound that
+iterferes with the speech. 
 
 The methods can be placed into three groups (\figref{fig:taxonomy}):
 \begin{itemize}
@@ -23,29 +23,18 @@ The methods can be placed into three groups (\figref{fig:taxonomy}):
  filtering, adaptive filters and wavelet thresholding.
  They are built on statistical assumptions about speech and noise and need no
  training data.
- \item \textbf{Deep learning:} networks that learn the mapping from noisy to
- clean speech from examples are CNNs, RNNs and LSTMs,
- transformers and GANs.
+ \item \textbf{AI-based:} networks that learn the mapping from noisy to
+ clean speech from examples are CNNs, RNNs, GANs.
  \item \textbf{Hybrid methods:} systems that join the first two groups, or join
  several network types, so that each part covers the weakness of the other.
 \end{itemize}
-TODO:REMOVE IF TOO MUCH
+
 \begin{figure}[htbp]
  \centering
  \includegraphics[width=0.95\textwidth]{images/taxonomy.png}
  \caption{Taxonomy of denoising methods}
  \label{fig:taxonomy}
 \end{figure}
-
-Independent component analysis separates
-sources that are statistically independent, conventional audio source
-separation uses multiple microphones, so it is outside the
-single-channel setting of this work.
-%  Transformers and large foundation models are also left out of the detailed analysis. 
-% They are an important recent
-% direction \citep{yurtay2026}, but they rely on the same ideas as the networks
-% discussed below: learned time -- frequency modeling, and in some cases generative
-% training.
 
 The groups are not strictly separate. A CNN and a GAN, for example, are not
 alternatives of the same kind. The first describes the network structure, the
