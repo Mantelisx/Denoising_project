@@ -13,6 +13,8 @@
 \usepackage{booktabs, tabularx}
 \usepackage[nottoc]{tocbibind}
 \usepackage{tocloft}
+\usepackage{titlesec}
+\newcommand{\sectionbreak}{\clearpage}
 \setlength{\cfttabnumwidth}{5em}
 \setlength{\cftfignumwidth}{5em}
 
@@ -36,7 +38,7 @@
 
 \studyprogramme{Data Science}
 \worktype{Master's thesis}
-\worktitle{Single-channel speech denoising}
+\worktitle{Single-channel speech signal denoising}
 \secondworktitle{Triukšmo šalinimas iš vieno kanalo garso įrašo}
 \workauthor{Mantas Janušas}
 
@@ -63,6 +65,7 @@
 \pagenumbering{arabic}
 \onehalfspacing
 
+\input{1_introduction/1_2_introduction}
 \input{2_analysis_of_noise_reduction_methods/2_init}
 \input{3_methodology/3_init}
 \input{4_practical/4_init}
