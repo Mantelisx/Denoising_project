@@ -105,7 +105,7 @@ def sign(ax, x, y, s):
 # ---------------------------------------------------------------- taxonomy
 def taxonomy():
     fig, ax = canvas(8.6, 5.2)
-    top = box(ax, 4.3, 4.85, 4.4, 0.5, "Noise reduction (speech enhancement)", bold=True)
+    top = box(ax, 4.3, 4.85, 4.4, 0.5, "Denoising (speech enhancement)", bold=True)
     groups = [
         (1.5, "Traditional signal\nprocessing",
          ["Spectral subtraction", "Wiener filter", "Adaptive filters",
@@ -139,14 +139,15 @@ def problem_setting():
     label(ax, 0.55, y0, "clean speech\n" + r"$s(n)$", fs=FS - 1)
     sm = node(ax, 2.2, y0)
     arrow(ax, (1.3, y0), L(sm))
-    label(ax, 2.2, 3.05, "noise " + r"$v(n)$", fs=FS - 1)
+    label(ax, 2.2, 3.05, "noise " + r"$g(n)$", fs=FS - 1)
     arrow(ax, (2.2, 2.85), T(sm))
-    m = box(ax, 5.0, y0, 2.6, 0.9, "Noise reduction\nmethod")
+    m = box(ax, 5.0, y0, 2.6, 0.9, "Denoising\nmethod")
     arrow(ax, R(sm), L(m))
     label(ax, 3.45, y0 + 0.28, r"$y(n)$", fs=FS - 1)
     arrow(ax, R(m), (7.7, y0))
     label(ax, 8.35, y0, "estimate\n" + r"$\hat{s}(n)$", fs=FS - 1)
-    side = box(ax, 5.0, 0.4, 4.4, 0.6, "Side information: noise statistics,\nreference signal, training data",
+    side = box(ax, 5.0, 0.4, 4.4, 0.6,
+               "Side information: noise statistics,\nreference signal, training data",
                fs=FS - 2, ls="--")
     arrow(ax, T(side), B(m), ls="--")
     save(fig, "problem_setting.png")
@@ -156,7 +157,7 @@ def problem_setting():
 def spectral_subtraction():
     fig, ax = canvas(9.4, 3.2)
     y0 = 1.8
-    label(ax, 0.4, y0, r"$x(n)$")
+    label(ax, 0.4, y0, r"$y(n)$")
     win = box(ax, 1.7, y0, 1.3, 0.7, "Frame +\nwindow")
     dft = box(ax, 3.35, y0, 0.95, 0.7, "DFT")
     sm = node(ax, 4.85, y0)
@@ -166,17 +167,18 @@ def spectral_subtraction():
     arrow(ax, (0.7, y0), L(win))
     arrow(ax, R(win), L(dft))
     arrow(ax, R(dft), L(sm))
-    label(ax, 4.1, y0 + 0.25, r"$|X(k)|$", fs=FS - 1)
+    label(ax, 4.1, y0 + 0.25, r"$|Y(k)|$", fs=FS - 1)
     arrow(ax, R(sm), L(post))
     arrow(ax, R(post), L(idft))
     arrow(ax, R(idft), (8.7, y0))
     sign(ax, 4.5, y0 + 0.3, "+")
     sign(ax, 4.55, y0 - 0.3, "\u2212")
-    est = box(ax, 4.85, 0.45, 2.7, 0.65, "Noise spectrum estimate\n(non-speech frames)", fs=FS - 1.5)
+    est = box(ax, 4.85, 0.45, 2.7, 0.65,
+              "Noise spectrum estimate\n(non-speech frames)", fs=FS - 1.5)
     arrow(ax, T(est), B(sm))
     label(ax, 5.55, 1.05, r"$\alpha\,|\hat{G}(k)|$", fs=FS - 1.5, ha="left")
     route(ax, [(3.35, T(dft)[1]), (3.35, 2.75), (7.75, 2.75), (7.75, T(idft)[1])])
-    label(ax, 5.55, 2.97, r"phase $\angle X(k)$ is reused", fs=FS - 1.5)
+    label(ax, 5.55, 2.97, r"phase $\angle Y(k)$ is reused", fs=FS - 1.5)
     save(fig, "spectral_subtraction.png")
 
 
@@ -204,7 +206,7 @@ def wiener_filter():
     arrow(ax, R(noise), L(snr))
     arrow(ax, R(snr), L(gain))
     arrow(ax, T(gain), B(mul))
-    label(ax, 7.0, 2.0, r"$G_{m,k}$", ha="left", fs=FS - 1)
+    label(ax, 7.0, 2.0, r"$H_{m,k}$", ha="left", fs=FS - 1)
     dot(ax, 7.3, yt)
     route(ax, [(7.3, yt), (7.3, 2.15), (5.1, 2.15), (5.1, T(snr)[1])], ls="--")
     label(ax, 7.4, 2.45, "previous output\n" + r"$\hat{S}_{m-1,k}$", fs=FS - 2.5, ha="left")
@@ -215,7 +217,7 @@ def wiener_filter():
 def adaptive_canceller():
     fig, ax = canvas(8.8, 3.2)
     yt, yb = 2.3, 1.0
-    label(ax, 0.1, yt + 0.02, r"$d(n)=s(n)+v_0(n)$", ha="left", fs=FS - 1)
+    label(ax, 0.1, yt + 0.02, r"$y(n)=s(n)+g(n)$", ha="left", fs=FS - 1)
     label(ax, 0.1, yt - 0.38, "primary channel", fs=FS - 2, italic=True, ha="left")
     sm = node(ax, 5.0, yt)
     arrow(ax, (2.45, yt), L(sm))
@@ -224,7 +226,7 @@ def adaptive_canceller():
     filt = box(ax, 3.0, yb, 1.9, 0.8, "Adaptive filter\n" + r"$\mathbf{w}_n$")
     arrow(ax, (0.95, yb), L(filt))
     route(ax, [R(filt), (5.0, yb), (5.0, B(sm)[1])])
-    label(ax, 5.3, yb + 0.35, r"$\hat{v}_0(n)$", ha="left", fs=FS - 1)
+    label(ax, 5.3, yb + 0.35, r"$\hat{g}(n)$", ha="left", fs=FS - 1)
     sign(ax, 4.6, yt + 0.3, "+")
     sign(ax, 5.3, yt - 0.34, "\u2212")
     arrow(ax, R(sm), (7.05, yt))
@@ -239,7 +241,7 @@ def adaptive_canceller():
 def single_channel_atp():
     fig, ax = canvas(9.6, 4.3)
     yt, yp, yb = 3.5, 2.2, 0.9
-    label(ax, 0.1, yt + 0.02, r"$x(n)$", ha="left")
+    label(ax, 0.1, yt + 0.02, r"$y(n)$", ha="left")
     label(ax, 0.1, yt - 0.4, r"$s(n)+g(n)$", fs=FS - 2, italic=True, ha="left")
     sm = node(ax, 7.4, yt)
     line(ax, (0.9, yt), (1.4, yt))
@@ -254,7 +256,7 @@ def single_channel_atp():
     arrow(ax, B(pitch), T(delay))
     label(ax, 3.5, 1.55, r"$T_0$", ha="left", fs=FS - 1)
     arrow(ax, R(delay), L(filt))
-    label(ax, 4.65, yb + 0.35, r"$x_2(n)$", fs=FS - 1)
+    label(ax, 4.65, yb + 0.35, r"$y_2(n)$", fs=FS - 1)
     route(ax, [R(filt), (7.4, yb), (7.4, B(sm)[1])])
     sign(ax, 7.0, yt + 0.3, "+")
     sign(ax, 7.7, yt - 0.34, "\u2212")
@@ -273,7 +275,7 @@ def single_channel_atp():
 def comb_filter():
     fig, ax = canvas(8.4, 3.0)
     y0 = 1.0
-    label(ax, 0.1, y0 + 0.02, r"$x(n)$", ha="left")
+    label(ax, 0.1, y0 + 0.02, r"$y(n)$", ha="left")
     label(ax, 0.1, y0 - 0.4, r"$s(n)+g(n)$", fs=FS - 2, italic=True, ha="left")
     filt = box(ax, 4.0, y0, 2.4, 0.8, "Adaptive comb\nfilter", fs=FS - 0.5)
     pitch = box(ax, 4.0, 2.4, 2.1, 0.65, "Pitch period\nestimation", fs=FS - 1)
@@ -306,7 +308,7 @@ def cnn_encoder_decoder():
     label(ax, 5.4, 3.5, "skip connections", fs=FS - 2, italic=True)
     arrow(ax, (0.7, 3.2), L(bs[0]))
     label(ax, 0.1, 3.2, "noisy\ninput", fs=FS - 1.5, ha="left")
-    arrow(ax, R(bs[6]), (9.9, 3.2))
+    arrow(ax, R(bs[6]), (9.95, 3.2))
     label(ax, 10.0, 3.2, "mask or\nclean\nestimate", fs=FS - 1.5, ha="left")
     label(ax, 2.7, 0.75, "downsampling", fs=FS - 2, italic=True)
     label(ax, 8.1, 0.75, "upsampling", fs=FS - 2, italic=True)
@@ -360,7 +362,8 @@ def gan():
     label(ax, 6.1, 1.65, r"$(s,\,y)$ real", fs=FS - 2)
     arrow(ax, R(d), (9.9, 2.4))
     label(ax, 10.0, 2.4, "real or\nfake?", fs=FS - 1.5, ha="left")
-    loss = box(ax, 3.1, 2.0, 2.0, 0.7, "Reconstruction\nloss " + r"$\|\hat{s}-s\|_1$", fs=FS - 2.5)
+    loss = box(ax, 3.1, 2.0, 2.0, 0.7,
+               "Reconstruction\nloss " + r"$\|\hat{s}-s\|_1$", fs=FS - 2.5)
     route(ax, [(4.4, yg), (4.4, 2.0), (R(loss)[0], 2.0)], ls="--")
     dot(ax, 3.1, 0.9)
     arrow(ax, (3.1, 0.9), B(loss), ls="--")

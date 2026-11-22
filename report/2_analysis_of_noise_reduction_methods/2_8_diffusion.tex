@@ -59,11 +59,12 @@ generic equations above. In score-based notation the forward process is a
 stochastic differential equation, and the reverse process uses the score
 $\nabla_x\log p_t(x\mid y)$, which a network approximates:
 \begin{align}
- \mathrm{d}x&=f(x,t,y)\,\mathrm{d}t+g(t)\,\mathrm{d}w_t,\\
- \mathrm{d}x&=\bigl[f(x,t,y)-g(t)^2\nabla_x\log p_t(x\mid y)\bigr]\mathrm{d}t
- +g(t)\,\mathrm{d}\bar{w}_t,
+\mathrm{d}x&=f(x,t,y)\,\mathrm{d}t+\sigma(t)\,\mathrm{d}w_t,\\
+\mathrm{d}x&=\bigl[f(x,t,y)-\sigma(t)^2\nabla_x\log p_t(x\mid y)\bigr]\mathrm{d}t
++\sigma(t)\,\mathrm{d}\bar{w}_t,
 \end{align}
-where the second equation is integrated backward in time.
+where $\sigma(t)$ is the diffusion coefficient and the second equation is
+integrated backward in time.
 
 Flow matching \citep{lipman2023} trains a velocity field for a continuous
 generative flow, which is sampled by solving an ordinary differential equation

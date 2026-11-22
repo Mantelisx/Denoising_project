@@ -30,26 +30,26 @@ If the signal is wide-sense stationary, $\mathbf{R}_{yy}$ is a Toeplitz matrix
 \citep{haykin2014,loizou2013}.
 
 For the additive model with uncorrelated speech and noise,
-$\mathbf{R}_{yy}=\mathbf{R}_{ss}+\mathbf{R}_{vv}$ and
+$\mathbf{R}_{yy}=\mathbf{R}_{ss}+\mathbf{R}_{gg}$ and
 $\mathbf{r}_{ys}=\mathbf{r}_{ss}$, so
 \begin{equation}
  \mathbf{w}_{\mathrm{opt}}=
- (\mathbf{R}_{ss}+\mathbf{R}_{vv})^{-1}\mathbf{r}_{ss}.
+ (\mathbf{R}_{ss}+\mathbf{R}_{gg})^{-1}\mathbf{r}_{ss}.
 \end{equation}
 This shows what the filter needs to know: the correlations of the clean speech
 and of the noise. Neither is directly available in a normal recording, so they
 have to be estimated, usually frame by frame.
 
-The same idea can be applied to every STFT bin. We look for a gain $G$ with
-$\hat{S}=GY$ that minimizes $J(G)=\E[|S-GY|^2]$. The solution is
-$G_{\mathrm{opt}}=\E[SY^*]/\E[|Y|^2]$. If $S$ and $V$ are zero-mean and
+The same idea can be applied to every STFT bin. We look for a gain $H$ with
+$\hat{S}=HY$ that minimizes $J(H)=\E[|S-HY|^2]$. The solution is
+$H_{\mathrm{opt}}=\E[SY^*]/\E[|Y|^2]$. If $S$ and $G$ are zero-mean and
 uncorrelated, it becomes
 \begin{equation}
- G_{\mathrm{W}}(m,k)=\frac{\Phi_s(m,k)}{\Phi_s(m,k)+\Phi_v(m,k)}
+ H_{\mathrm{W}}(m,k)=\frac{\Phi_s(m,k)}{\Phi_s(m,k)+\Phi_g(m,k)}
  =\frac{\xi(m,k)}{1+\xi(m,k)},
  \label{eq:wienergain}
 \end{equation}
-where $\xi=\Phi_s/\Phi_v$ is the a priori SNR. When $\xi$ is small the gain is
+where $\xi=\Phi_s/\Phi_g$ is the a priori SNR. When $\xi$ is small the gain is
 close to zero, and when $\xi$ is large the gain is close to one
 (\figref{fig:wiener}). The Wiener filter is optimal among linear
 estimators. Gaussian signals are not required for this. If speech and noise are
@@ -70,20 +70,20 @@ filter and a practical causal frame-based version are also not the same thing.
  \label{fig:wiener}
 \end{figure}
 
-In practice neither $\Phi_s$ nor $\Phi_v$ is known. The noise PSD can be taken
+In practice neither $\Phi_s$ nor $\Phi_g$ is known. The noise PSD can be taken
 from noise-only frames or from a tracker like the one in
 Section~\ref{sec:spectral}. A direct estimate of the a priori SNR is
 \begin{equation}
  \hat{\xi}(m,k)=\max\left(
- \frac{|Y_{m,k}|^2}{\widehat{\Phi}_v(m,k)+\epsilon}-1,\;0\right),
+ \frac{|Y_{m,k}|^2}{\widehat{\Phi}_g(m,k)+\epsilon}-1,\;0\right),
  \qquad\epsilon>0,
 \end{equation}
 but it fluctuates strongly from frame to frame. The decision-directed approach
 of \citet{ephraim1984} smooths it using the output of the previous frame:
 \begin{align}
- \gamma_{m,k}&=\frac{|Y_{m,k}|^2}{\widehat{\Phi}_v(m,k)+\epsilon},\\
+ \gamma_{m,k}&=\frac{|Y_{m,k}|^2}{\widehat{\Phi}_g(m,k)+\epsilon},\\
  \hat{\xi}_{m,k}&=\eta\,\frac{|\hat{S}_{m-1,k}|^2}
- {\widehat{\Phi}_v(m-1,k)+\epsilon}
+ {\widehat{\Phi}_g(m-1,k)+\epsilon}
  +(1-\eta)\max(\gamma_{m,k}-1,\,0),
 \end{align}
 with a smoothing constant $\eta$ close to one. The paper of Ephraim and Malah

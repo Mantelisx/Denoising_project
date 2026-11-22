@@ -31,14 +31,14 @@ use assumptions and estimated statistics, while neural methods use parameters
 learned from training data. Both can be affected when the recording differs
 from their assumptions or training conditions.
 
-For a fixed real gain $0\leq G\leq1$ and uncorrelated speech and noise, the
+For a fixed real gain $0\leq H\leq1$ and uncorrelated speech and noise, the
 mean-square error has two parts:
 \begin{equation}
- \E[|S-GY|^2]=|1-G|^2\,\Phi_s+|G|^2\,\Phi_v.
+ \E[|S-HY|^2]=|1-H|^2\,\Phi_s+|H|^2\,\Phi_g.
  \label{eq:tradeoff}
 \end{equation}
 The first term represents speech distortion and the second represents residual
-noise. Within this gain range, reducing $G$ reduces residual noise but increases
+noise. Within this gain range, reducing $H$ reduces residual noise but increases
 speech distortion. Under these assumptions, the Wiener gain minimizes the
 mean-square error.
 

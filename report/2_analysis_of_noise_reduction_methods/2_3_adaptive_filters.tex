@@ -1,9 +1,9 @@
 \subsection{Adaptive filters}
 \label{sec:adaptive}
 The classic adaptive noise canceller uses two signals \citep{widrow1975}. The
-primary channel contains speech and noise, $d[n]=s[n]+v_0[n]$. The reference
+primary channel contains speech and noise, $y[n]=s[n]+g[n]$. The reference
 channel $r[n]$ is picked up near the noise source, it is correlated with
-$v_0[n]$ (\figref{fig:anc}). With an
+$g[n]$ (\figref{fig:anc}). With an
 $L$-tap filter and the reference vector
 \begin{equation}
  \mathbf{r}_n=[r[n],r[n-1],\ldots,r[n-L+1]]^\top,
@@ -11,8 +11,8 @@ $L$-tap filter and the reference vector
 the filter forms an estimate of the noise in the primary channel, and the output
 is the error signal:
 \begin{equation}
- \hat{v}_0[n]=\mathbf{w}_n^\top\mathbf{r}_n,
- \qquad e[n]=d[n]-\hat{v}_0[n].
+ \hat{g}[n]=\mathbf{w}_n^\top\mathbf{r}_n,
+ \qquad e[n]=y[n]-\hat{g}[n].
  \label{eq:anc}
 \end{equation}
 The filter weights are adjusted to minimize $\E[e^2[n]]$. This makes $e[n]$ an
@@ -65,7 +65,7 @@ Recursive least squares (RLS) minimizes a weighted sum of all past errors,
 where older samples count less:
 \begin{equation}
  J_n(\mathbf{w})=\sum_{i=0}^{n}\lambda^{n-i}
- (d[i]-\mathbf{w}^\top\mathbf{r}_i)^2,
+ (y[i]-\mathbf{w}^\top\mathbf{r}_i)^2,
  \qquad 0<\lambda\leq1.
 \end{equation}
 The solution is updated recursively:
@@ -73,7 +73,7 @@ The solution is updated recursively:
  \mathbf{k}_n&=\frac{\mathbf{P}_{n-1}\mathbf{r}_n}
  {\lambda+\mathbf{r}_n^\top\mathbf{P}_{n-1}\mathbf{r}_n},\\
  \mathbf{w}_n&=\mathbf{w}_{n-1}
- +\mathbf{k}_n\bigl(d[n]-\mathbf{w}_{n-1}^\top\mathbf{r}_n\bigr),\\
+ +\mathbf{k}_n\bigl(y[n]-\mathbf{w}_{n-1}^\top\mathbf{r}_n\bigr),\\
  \mathbf{P}_n&=\lambda^{-1}
  \bigl(\mathbf{P}_{n-1}-\mathbf{k}_n\mathbf{r}_n^\top\mathbf{P}_{n-1}\bigr).
 \end{align}
@@ -85,16 +85,16 @@ fewer samples.
 When only one microphone is available, there is no reference signal. There are
 two ways around this, which use the fact that
 voiced speech is almost periodic, while noise is not. Let
-$x(n)=s(n)+g(n)$ be the noisy signal and $T_0$ the pitch period. The signal
-delayed by one pitch period, $x(n-T_0)$, still contains almost the same
+$y(n)=s(n)+g(n)$ be the noisy signal and $T_0$ the pitch period. The signal
+delayed by one pitch period, $y(n-T_0)$, still contains almost the same
 speech, but the noise in it is nearly unrelated to the current noise. The
 delayed signal can therefore serve as the reference (\figref{fig:atp}).
 The filter output is the speech estimate, and the noise estimate is what is
 left:
 \begin{equation}
- \hat{s}(n)=\sum_{i=0}^{M-1}h(i)\,x(n-T_0-i),
+ \hat{s}(n)=\sum_{i=0}^{M-1}h(i)\,y(n-T_0-i),
  \qquad
- \hat{g}(n)=x(n)-\hat{s}(n).
+ \hat{g}(n)=y(n)-\hat{s}(n).
 \end{equation}
 
 A related single-channel approach is the adaptive line enhancer. It uses a
@@ -117,7 +117,7 @@ The second variant is the adaptive comb filter (\figref{fig:comb}). Its
 passbands are placed at the pitch harmonics, which pass the speech, and its
 stopbands between them, which suppress the noise:
 \begin{equation}
- \hat{s}(n)=\sum_{i=-L}^{L}c(i)\,x(n-iT_0).
+ \hat{s}(n)=\sum_{i=-L}^{L}c(i)\,y(n-iT_0).
 \end{equation}
 Both variants work only on voiced segments. Unvoiced speech and pauses have to be
 passed unchanged or processed with fixed filter coefficients. The main weakness

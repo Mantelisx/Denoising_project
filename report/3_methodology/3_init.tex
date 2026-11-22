@@ -93,8 +93,9 @@ as
  \frac{\sum_n s^2[n]}{\sum_n (s[n]-\hat{s}[n])^2}
  \quad \text{dB},
 \end{equation}
-where $s[n]$ is the clean reference and $\hat{s}[n]$ is the noisy or enhanced
-signal. A higher score means a smaller error relative to the reference, but
+where $s[n]$ is the clean reference and $\hat{s}[n]$ is the evaluated estimate.
+For the noisy baseline, the estimate is $y[n]$. A higher score means a smaller
+error relative to the reference, but
 the error includes speech distortion as well as remaining noise. SNR alone
 does not describe how the result sounds to a listener.
 

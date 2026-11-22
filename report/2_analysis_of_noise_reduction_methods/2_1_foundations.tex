@@ -2,10 +2,10 @@
 \label{sec:foundations}
 The recording is modeled as the sum of clean speech and noise:
 \begin{equation}
- y[n]=s[n]+v[n],
+ y[n]=s[n]+g[n],
  \label{eq:additive}
 \end{equation}
-where $s[n]$ is the clean speech, $v[n]$ is the noise, and $y[n]$ is what the
+where $s[n]$ is the clean speech, $g[n]$ is the additive noise, and $y[n]$ is what the
 microphone records. The goal of a denoising method is to find an estimate
 $\hat{s}[n]=\mathcal{F}(y;\theta)$ that is as close to $s[n]$ as possible. Here
 $\theta$ stands for parameter that the method needs, it can be estimated noise
@@ -16,22 +16,22 @@ statistics, filter weights, or the parameters of a trained network.
  \centering
  \includegraphics[width=0.85\textwidth]{images/problem_setting.png}
  \caption{Single-channel denoising problem. The method only sees the
- mixture $y(n)$ everything else it needs comes from side information.}
+ mixture $y(n)$; everything else it needs comes from side information.}
  \label{fig:problem}
 \end{figure}
 
 The equation~\eqref{eq:additive} cannot be solved. For any signal $a$, the pair
-$(s+a,\,v-a)$ gives the same recording. Therefore a method always needs
+$(s+a,\,g-a)$ gives the same recording. Therefore a method always needs
 something extra, for instance, an assumption about the noise, a model of speech
 learned from data could be the example. 
 
 The signal-to-noise ratio (SNR) tells how strong the speech is compared to the
 noise (expressed in decibels):
 \begin{equation}
- \mathrm{SNR}=10\log_{10}\frac{\sum_n s^2[n]}{\sum_n v^2[n]}\ \text{dB}.
+ \mathrm{SNR}=10\log_{10}\frac{\sum_n s^2[n]}{\sum_n g^2[n]}\ \text{dB}.
 \end{equation}
 
-% Reverberant speech needs a different model, $y[n]=(h*s)[n]+v[n]$, where $h$ is
+% Reverberant speech needs a different model, $y[n]=(h*s)[n]+g[n]$, where $h$ is
 % the room impulse response. Removing reverberation is a separate task from
 % removing noise. When comparing methods, one must always state which signal is
 % the target, $s$ or $h*s$.
@@ -43,19 +43,19 @@ transform (STFT):
 \end{equation}
 where $m$ is the frame index, $k$ the frequency bin, $w$ the window, $H$ the hop
 size and $N$ the transform length. The STFT is linear, so
-$Y_{m,k}=S_{m,k}+V_{m,k}$. If speech and noise are uncorrelated, their power
+$Y_{m,k}=S_{m,k}+G_{m,k}$. If speech and noise are uncorrelated, their power
 spectral densities (PSDs) roughly add up:
 \begin{equation}
- \Phi_y(m,k)=\Phi_s(m,k)+\Phi_v(m,k).
+ \Phi_y(m,k)=\Phi_s(m,k)+\Phi_g(m,k).
  \label{eq:psd}
 \end{equation}
 This holds on average, not for every single frame, because $|Y|^2$ also
-contains the cross-term $2\operatorname{Re}\{SV^*\}$. Forgetting this is one
+contains the cross-term $2\operatorname{Re}\{SG^*\}$. Forgetting this is one
 reason why spectral subtraction sometimes produces negative values.
 
 Many enhancement methods multiply each time -- frequency bin by a gain:
 \begin{equation}
- \hat{S}_{m,k}=G_{m,k}\,Y_{m,k}.
+ \hat{S}_{m,k}=H_{m,k}\,Y_{m,k}.
  \label{eq:mask}
 \end{equation}
 A real, non-negative gain changes only the magnitude, and the noisy phase is
