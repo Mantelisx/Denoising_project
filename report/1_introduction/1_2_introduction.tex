@@ -1,39 +1,43 @@
 \sectionnonum{Introduction}
-Noise can make recordings less clear and does more than only making a recording
-louder. It can hide consonants that were spoken weakly, fill the pauses, change
-how the speech sounds overall, and if used for automatic speech recognition --
-it can make the recognition less reliable. Removing noise is harder than only
-making the background quieter. A system that deletes a quiet part of the word
-can sound cleaner and still carry less information. This matters, for instance,
-in hearing aids, phone and video calls, transcription and the restoration of old
-recordings.
+Noise is one of the most significant factors affecting acoustic sugnals. Since
+speech is the primary form of acoustic communication, noise in speech signals
+and the technologies used to process them are important topics. Noise can make
+recordings less clear and does more than only making a recording louder. It can
+hide consonants that were spoken weakly, fill the pauses, change how the speech
+sounds overall, and if used for automatic speech recognition -- it can make the
+recognition less reliable. Denoising, preferably, have to reduce unwanted sound
+without removing useful speech information. When speech details are lost, a
+recording may sound cleaner but become harder to understand. This matters, for
+instance, in hearing aids, phone and video calls, transcription and the
+restoration of old recordings.
 
 The classical methods are based on spectral estimation and adaptive filtering.
-Spectral subtraction estimates the noise spectrum and removes it
-\citep{boll1979}. The Wiener filter minimizes the mean-square error under a
-linear model. Adaptive noise cancelling filters can adjust their own parameters
-automatically \citep{widrow1975}. Wavelet thresholding reduces small
-coefficients in a multi-scale representation \citep{donoho1995}. These
-methods also show a basic aspect of noise
-reduction that nothing can recover information which does not exist in the
-recording, unless some extra knowledge is added. In other words, noise filtering
-is also dependant on audio content.
+Spectral subtraction defines the noise spectrum and removes it
+\citep{boll1979}. The Wiener filter is a linear filter that can adapt to the noise and aims to 
+minimize the mean squared error (MSE). Adaptive noise cancellation uses a
+primary input which contains the desired signal and noise, along with a
+reference input \citep{widrow1975}. One of the first threshold selection methods
+was developed by \citep{donoho1995} as mentioned in
+\citep{aggarwal2011modified}. These methods represent traditional signal
+processing approaches to noise reduction.
 
-Deep learning replaces some of these assumptions with patterns learned from
+Artificial intelligence (AI) based methods are designed to leverage patterns learned from
 audio examples. Convolutional networks find local patterns and recurrent
 networks learns from the change of speech over time \citep{park2016, fu2017,
-weninger2015}. Generative networks learn what a clean
-speech would look like in general and try to adapt it \citep{pascual2017}.
-This functionality can help when the noise is strong, but speech
-that sounds natural is not always the speech that was really spoken.
+weninger2015}. Generative networks can learn to map noisy speech signal to an
+denoised signal \citep{pascual2017}. This can help when noise levels are high,
+but natural sounding output does not always preserve the original speech.
 
-DECIDE if below sentences about hybrid stuff is needed
-Both groups have their own characteristics. A classical filter may do the first
-cleaning step, or a network may choose the parameters of a classical gain, or
-several kinds of networks may share one model \citep{valin2018}.
-A recent survey shows traditional, deep learning and hybrid methods side by side
-as the three main families of noise reduction \citep{yurtay2026}. This thesis
-follows the same division (TODO: ARE YOU SURE? delete later if not needed?). The
-aim of the analysis in Section~\ref{sec:analysis} is to explain how the methods
-work, what each of them assumes, so that a method can be chosen for a denoising
-task and tested.
+% Both groups have their own characteristics. A classical filter may do the first
+% cleaning step, or a network may choose the parameters of a classical gain, or
+% several kinds of networks may share one model \citep{valin2018}.
+% A recent survey shows traditional, deep learning and hybrid methods side by side
+% as the three main families of noise reduction \citep{yurtay2026}. This thesis
+% follows the same division. The
+% aim of the analysis in Section~\ref{sec:analysis} is to explain how the methods
+% work, what each of them assumes, so that a method can be chosen for a denoising
+% task and tested.
+
+Both groups have their own characteristics. Classical methods rely on
+assumptions about the noise and signal, while AI based methods learn patterns
+from data and can adapt to different noise conditions.
