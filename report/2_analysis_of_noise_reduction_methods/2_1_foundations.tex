@@ -6,7 +6,7 @@ The recording is modeled as the sum of clean speech and noise:
  \label{eq:additive}
 \end{equation}
 where $s[n]$ is the clean speech, $v[n]$ is the noise, and $y[n]$ is what the
-microphone records. The goal of a noise reduction method is to find an estimate
+microphone records. The goal of a denoising method is to find an estimate
 $\hat{s}[n]=\mathcal{F}(y;\theta)$ that is as close to $s[n]$ as possible. Here
 $\theta$ stands for parameter that the method needs, it can be estimated noise
 statistics, filter weights, or the parameters of a trained network.
@@ -15,7 +15,7 @@ statistics, filter weights, or the parameters of a trained network.
 \begin{figure}[htbp]
  \centering
  \includegraphics[width=0.85\textwidth]{images/problem_setting.png}
- \caption{Single-channel noise reduction problem. The method only sees the
+ \caption{Single-channel denoising problem. The method only sees the
  mixture $y(n)$ everything else it needs comes from side information.}
  \label{fig:problem}
 \end{figure}

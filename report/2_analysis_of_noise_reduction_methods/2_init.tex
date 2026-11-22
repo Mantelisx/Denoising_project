@@ -1,20 +1,17 @@
-\section{Analysis of noise reduction methods}
+\section{Analysis of denoising methods}
 \label{sec:analysis}
 
-This section reviews the main methods of reducing noise in a single-channel
-speech audio recording. It starts with a taxonomy of the
-methods, and then goes through each method. 
+This section reviews methods for denoising single-channel speech recordings. It
+starts with a taxonomy and then describes each method.
 
 \input{2_analysis_of_noise_reduction_methods/2_1_foundations}
 
-\subsection{Taxonomy of noise reduction methods}
+\subsection{Taxonomy of denoising methods}
 \label{sec:taxonomy}
-\citet{yurtay2026} separate three terms that are often mixed up. Speech
-enhancement is the general goal -- to improve the quality and intelligibility of
-speech in bad acoustic conditions.  Noise reduction is the
-part of enhancement that lowers the level of unwanted background sound that interferes with the speech.
-Denoising is the set of calculation rules that does this, for example a network that
-maps a noisy input to a clean output. 
+\citet{yurtay2026} describe speech enhancement as the broad goal of improving
+speech quality and intelligibility in difficult acoustic conditions. In this
+thesis, denoising refers to methods that reduce unwanted sound, such as a
+network that maps a noisy input to a clean output.
 
 The methods can be placed into three groups (\figref{fig:taxonomy}):
 \begin{itemize}
@@ -32,7 +29,7 @@ TODO:REMOVE IF TOO MUCH
 \begin{figure}[htbp]
  \centering
  \includegraphics[width=0.95\textwidth]{images/taxonomy.png}
- \caption{Taxonomy of noise reduction methods}
+ \caption{Taxonomy of denoising methods}
  \label{fig:taxonomy}
 \end{figure}
 

@@ -9,7 +9,8 @@ shrinks each coefficient towards zero by a threshold $\lambda$:
  \hat{c}=\operatorname{sign}(c)\max(|c|-\lambda,0).
 \end{equation}
 The inverse wavelet transform then reconstructs the signal. The choice of
-threshold determines the balance between noise reduction and distortion:
+threshold determines how much speech
+distortion is introduced:
 speech components can also have small coefficients and be removed.
 Soft thresholding is a general denoising approach described by
 \citet{donoho1995}. Its effectiveness for speech depends on the noise and on
