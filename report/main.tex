@@ -70,6 +70,17 @@
 % \input{6_conclusion/6_init}
 \input{7_references/7_init}
 
+\newif\ifliteratureevaluation
+\IfFileExists{5_results/literature_cnn_evaluation.tex}{\literatureevaluationtrue}{}
+\IfFileExists{5_results/literature_rnn_evaluation.tex}{\literatureevaluationtrue}{}
+\IfFileExists{5_results/literature_gan_evaluation.tex}{\literatureevaluationtrue}{}
+\ifliteratureevaluation
+ \clearpage
+ \IfFileExists{5_results/literature_cnn_evaluation.tex}{\input{5_results/literature_cnn_evaluation}}{}
+ \IfFileExists{5_results/literature_rnn_evaluation.tex}{\input{5_results/literature_rnn_evaluation}}{}
+ \IfFileExists{5_results/literature_gan_evaluation.tex}{\input{5_results/literature_gan_evaluation}}{}
+\fi
+
 \end{document}
 \endinput
 % DELETE LATER WHATS BELOW!

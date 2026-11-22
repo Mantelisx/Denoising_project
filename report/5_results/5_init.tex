@@ -1,1 +1,441 @@
-% No results draft was included in the supplied source files.
+\section{Overview of experiments}
+\label{sec:experiment-overview}
+
+The experiments in this work compare neural networks with classical
+denoising methods and compare selected neural configurations. These are
+comparisons of complete systems, not isolated architecture types. Model
+size, loss, optimizer, representation and preprocessing can differ between
+configurations, so the results do not establish that one architecture is
+generally best. All reported test-set means use the same 824 held-out
+recordings, except for results
+explicitly identified as published by other authors. The experiment
+groups and their status are summarized in \tabref{tab:experiment-overview}.
+
+\begin{table}[htbp]
+ \centering
+ \caption{Experiments and their relationship to the reported results.}
+ \label{tab:experiment-overview}
+ \small
+ \begin{tabular}{p{0.25\textwidth}p{0.45\textwidth}p{0.21\textwidth}}
+  \toprule
+  Experiment & Purpose and methods & Status \\
+  \midrule
+  Initial comparison & Five-epoch CNN, GRU and GAN baselines compared
+  with classical filters and noisy speech & Evaluated on 824 recordings,
+  \tabref{tab:experiment-results} \\
+  Early stopping & The same neural architectures retrained with
+  validation-based checkpoint selection & Evaluated on 824 recordings,
+  \tabref{tab:early-stopping-test} \\
+  Library filters & Alternative implementations of Wiener, spectral
+  subtraction, adaptive and wavelet filters & Evaluated on 824 recordings,
+  \tabref{tab:library-filter-comparison} \\
+  Literature-based models & Waveform CNN, LSTM and waveform GAN adapted
+  from published approaches & Evaluated on 824 recordings,
+  Section~\ref{sec:overall-comparison} \\
+  Park and Lee models & Spectral R-CED and ReLU RNN adaptations &
+  Implemented, full evaluation pending \\
+  \bottomrule
+ \end{tabular}
+\end{table}
+
+The neural models in the first two experiments are described in
+\tabref{tab:original-model-architectures}. The additional architectures
+are described in \tabref{tab:literature-model-architectures} and
+\tabref{tab:park-models}. Completed literature-model evaluations, when
+available, appear in tables on the final page.
+
+\section{Additional experiment: validation-based early stopping}
+\label{sec:early-stopping-results}
+
+The neural models described in Section~\ref{sec:experiments} were also
+trained in a separate experiment using validation-based early stopping.
+The results below are separate from the five-epoch neural results reported in
+Section~\ref{sec:results}. Of the 58 speaker IDs in the training folder,
+53 were used for training (21,225 pairs) and five for validation
+(1,850 pairs).
+
+The CNN, RNN and GAN were trained for at most 100 epochs using Adam with
+learning rate 0.001 and batch size two. Signals were resampled to 16~kHz,
+and the first two seconds were used for training and validation, padding shorter
+recordings. For the GAN, the generator objective
+combines spectral reconstruction loss and an adversarial term.
+
+After each epoch, the mean validation spectral L1 loss was measured.
+Training stopped independently for each model after five consecutive epochs
+without a decrease of at least 0.0001 from the last qualifying improvement.
+The model with the lowest validation loss was retained, including when a
+smaller improvement did not reset the patience counter.
+This procedure limits training once the selected validation measure ceases to
+improve sufficiently, but it does not guarantee optimal perceptual quality.
+
+\begin{table}[htbp]
+ \centering
+ \caption{Early-stopped training: epochs completed and lowest validation
+ spectral L1 loss.}
+ \label{tab:early-stopping-training}
+ \begin{tabular}{lrrr}
+  \toprule
+  Model & Epochs completed & Best epoch & Best validation loss \\
+  \midrule
+  CNN & 14 & 14 & 0.075943 \\
+  RNN & 21 & 16 & 0.040716 \\
+  GAN & 7 & 2 & 0.082125 \\
+  \bottomrule
+ \end{tabular}
+\end{table}
+
+\tabref{tab:early-stopping-training} and
+\figref{fig:early-stopping-gan-validation} show that the RNN obtained the lowest
+validation spectral L1 loss among these configurations. In
+\figref{fig:early-stopping-cnn-rnn}, the CNN reaches its lowest validation
+loss at its final epoch, but the improvement over its earlier qualifying
+best is too small to reset patience. The RNN reaches its minimum at epoch 16
+and stops after five subsequent epochs without a qualifying improvement.
+The GAN reaches its minimum at epoch two, as shown in
+\figref{fig:early-stopping-gan-validation}. These losses measure spectral
+reconstruction on the training and validation segments, not perceived
+quality or intelligibility. The GAN training curve shows reconstruction loss,
+not the complete generator objective that also includes the adversarial term.
+
+\begin{figure}[htbp]
+ \centering
+ \includegraphics[width=0.48\textwidth]{images/early_stopped_cnn_loss.pdf}
+ \hfill
+ \includegraphics[width=0.48\textwidth]{images/early_stopped_rnn_loss.pdf}
+ \caption{Training and validation spectral L1 loss by epoch for the CNN
+ (left) and RNN (right).}
+ \label{fig:early-stopping-cnn-rnn}
+\end{figure}
+
+\begin{figure}[htbp]
+ \centering
+ \includegraphics[width=0.48\textwidth]{images/early_stopped_gan_loss.pdf}
+ \hfill
+ \includegraphics[width=0.48\textwidth]{images/early_stopped_validation_comparison.pdf}
+ \caption{GAN training and validation spectral L1 loss (left) and
+ validation loss for all three configurations (right). The GAN training
+ curve excludes its adversarial loss.}
+ \label{fig:early-stopping-gan-validation}
+\end{figure}
+
+\subsection{Held-out test evaluation}
+
+The checkpoint with the lowest validation loss was selected for each model
+before evaluation on all 824 held-out test recordings, using complete
+recordings resampled to 16~kHz. The test metrics were not used for
+early-stopping checkpoint selection. Future model and setting choices should
+also use validation data rather than repeated tuning to these test scores.
+The unprocessed
+noisy recordings provide the baseline. The same SNR, wideband PESQ, STOI and
+DNSMOS procedures described in Section~\ref{sec:experiments} were used.
+
+\begin{table}[htbp]
+ \centering
+ \caption{Mean test-set scores for the early-stopped models and noisy
+ baseline. OVRL, SIG, BAK and P.808 are DNSMOS predictions.}
+ \label{tab:early-stopping-test}
+ \small
+ \setlength{\tabcolsep}{4pt}
+ \resizebox{\textwidth}{!}{%
+ \begin{tabular}{lrrrrrrrr}
+  \toprule
+  Method & Files & SNR (dB) & PESQ & STOI & OVRL & SIG & BAK & P.808 \\
+  \midrule
+  Noisy & 824 & 8.450 & 1.967 & 0.921 & 2.682 & 3.323 & 3.108 & 3.085 \\
+  CNN & 824 & 15.641 & 2.210 & 0.892 & 2.707 & 3.254 & 3.342 & 3.094 \\
+  RNN & 824 & 17.555 & 2.554 & 0.938 & 3.061 & 3.398 & 3.908 & 3.336 \\
+  GAN & 824 & 14.835 & 2.303 & 0.898 & 2.772 & 3.303 & 3.417 & 3.192 \\
+  \bottomrule
+ \end{tabular}%
+ }
+\end{table}
+
+In \tabref{tab:early-stopping-test}, all three models improve mean SNR and
+PESQ over the noisy baseline. The RNN has the highest mean score among the
+three models on every reported measure. Its mean STOI is above the noisy
+baseline, while those of the CNN and GAN are lower, despite their higher
+SNR and PESQ. Thus, improvement in one metric does not imply improvement in
+every aspect of speech quality.
+
+Compared with the earlier five-epoch results in
+\tabref{tab:experiment-results}, the early-stopped CNN has a higher mean
+PESQ (2.210 versus 2.172), whereas the early-stopped RNN has a slightly
+lower mean PESQ (2.554 versus 2.562). These are individual runs and do not
+establish that early stopping is consistently better or worse. Objective
+scores are estimates and do not replace listening tests.
+
+\section{Comparison with library filter implementations}
+\label{sec:library-filter-results}
+
+Another experiment compared the original classical filters with
+alternative library implementations on the same 824 test recordings.
+The comparison did not retrain neural networks. The alternative Wiener
+filter is iterative rather than decision-directed, and its spectral
+subtraction uses a moving noise minimum and gain floor. The adaptive
+alternative uses the same delayed-input NLMS settings, while the
+wavelet alternative uses a single initial noise estimate and a
+VisuShrink threshold. Consequently, these are comparisons of particular
+implementations and settings rather than identical algorithms.
+
+\begin{table}[htbp]
+ \centering
+ \caption{Mean SNR, PESQ and STOI for original and alternative library
+ filters on the same 824 recordings.}
+ \label{tab:library-filter-comparison}
+ \small
+ \setlength{\tabcolsep}{4pt}
+ \begin{tabular}{lrrrrrr}
+  \toprule
+  & \multicolumn{2}{c}{SNR (dB)} & \multicolumn{2}{c}{PESQ} &
+  \multicolumn{2}{c}{STOI} \\
+  Method & Original & Library & Original & Library & Original & Library \\
+  \midrule
+  Wiener & 16.025 & 7.250 & 2.309 & 1.440 & 0.909 & 0.804 \\
+  Spectral, mild & 11.130 & 8.352 & 2.144 & 1.894 & 0.922 & 0.917 \\
+  Spectral, strong & 15.017 & 7.969 & 2.333 & 1.708 & 0.917 & 0.904 \\
+  Adaptive NLMS & 0.886 & 0.886 & 1.344 & 1.344 & 0.790 & 0.790 \\
+  Wavelet & 8.106 & 8.476 & 1.957 & 2.067 & 0.898 & 0.915 \\
+  \bottomrule
+ \end{tabular}
+\end{table}
+
+In this comparison, the library wavelet configuration achieved higher
+mean SNR, PESQ and STOI than the original wavelet setting. The library
+Wiener and both spectral subtraction settings had lower scores on these
+three measures. The two NLMS implementations produced the same rounded
+scores. These observations apply to the tested settings and do not
+establish a general ranking of the underlying methods.
+
+\section{Literature-based neural architectures}
+\label{sec:literature-models}
+
+To broaden the comparison, three additional architectures were implemented
+based on published speech-enhancement models. They represent convolutional,
+recurrent and adversarial approaches and are separate from the models in
+Section~\ref{sec:early-stopping-results}. The implementations adapt the
+published approaches to the data and evaluation setup used in this work
+and are not exact reproductions.
+
+\subsection{Comparison in the literature}
+
+\citet{ullah2022} compared CNN, LSTM and GAN baselines with convolutional
+recurrent models that combine a waveform encoder and decoder with
+bidirectional LSTM, GRU or SRU layers. The authors report using the same
+training and test data for the competing models in their comparison. Their
+data include speech from TIMIT, LibriSpeech and VoiceBank and several
+noise sources. Their evaluation conditions differ from those used in this
+work.
+
+\begin{table}[htbp]
+ \centering
+ \caption{Mean STOI and PESQ reported by \citet{ullah2022} for selected
+ models. STOI is shown as a proportion.}
+ \label{tab:literature-comparison}
+ \begin{tabular}{lrr}
+  \toprule
+  Model & STOI & PESQ \\
+  \midrule
+  Noisy & 0.618 & 1.72 \\
+  CNN & 0.789 & 2.22 \\
+  LSTM & 0.818 & 2.34 \\
+  GAN & 0.744 & 2.10 \\
+  Convolutional bidirectional GRU & 0.837 & 2.52 \\
+  Convolutional bidirectional SRU & 0.849 & 2.57 \\
+  \bottomrule
+ \end{tabular}
+\end{table}
+
+As shown in \tabref{tab:literature-comparison}, the convolutional SRU
+model achieved the highest mean STOI and PESQ among the selected models.
+These are published results, not results measured in the present work.
+Different datasets and noise conditions prevent a direct numerical
+comparison with \tabref{tab:early-stopping-test}.
+
+\subsection{Architectures adapted for this work}
+
+The additional CNN follows the waveform encoder--decoder approach of
+\citet{pandey2019}. Convolutional layers extract features from short
+waveform segments and skip connections carry information to the decoder.
+The predicted and clean signals are compared using a frequency-domain
+loss. Unlike the published procedure, the adaptation calculates this
+loss on a selected output segment rather than on a reconstructed utterance.
+
+The additional RNN is based on the four-layer LSTM mask estimator of
+\citet{chen2017lstm}. It estimates a ratio mask from the noisy signal and
+uses the mask to suppress noise. The original study used gammatone
+features, whereas the present adaptation uses short-time Fourier transform
+magnitudes and reconstructs audio with the noisy phase. Its learning
+target is an ideal ratio mask and the objective is mean squared error.
+
+The additional GAN is based on SEGAN by \citet{pascual2017}. Its
+generator uses a waveform convolutional encoder--decoder with skip
+connections, while a discriminator distinguishes clean and enhanced
+signals conditioned on the noisy input. The generator is trained with
+an adversarial objective and a weighted waveform L1 loss. The
+implementation omits the virtual batch normalization used in the
+published discriminator.
+
+\subsection{Overview of the implemented models}
+
+\tabref{tab:literature-model-architectures} summarizes the architectures
+implemented for this work. The parameter counts describe these
+implementations and should not be interpreted as the counts reported in
+the original papers.
+
+\begin{table}[htbp]
+ \centering
+ \caption{Overview of the literature-based model adaptations.}
+ \label{tab:literature-model-architectures}
+ \small
+ \begin{tabular}{p{0.12\textwidth}p{0.53\textwidth}r}
+  \toprule
+  Model & Main layers & Trainable parameters \\
+  \midrule
+  CNN & 9 convolutional encoder layers, 8 transposed convolutional
+        decoder layers and 1 output convolution & 6.31 million \\
+  RNN & 4 unidirectional LSTM layers with 1,024 units each and a
+        mask output layer & 30.71 million \\
+  GAN & Generator: 11 convolutional encoder and 11 transposed
+        convolutional decoder layers & 73.10 million \\
+      & Discriminator: 11 convolutional layers, a pointwise
+        convolution and an output layer & 24.37 million \\
+  \bottomrule
+ \end{tabular}
+\end{table}
+
+The CNN processes waveform segments of 2,048 samples. Its convolutional
+filters have a width of 11 samples and the encoder increases the number
+of channels from 64 to 256. The decoder combines its intermediate
+features with corresponding encoder features through skip connections.
+The output is a waveform segment.
+
+The RNN processes a time sequence of 257 spectral magnitudes obtained
+with a 512-point short-time Fourier transform. Its four LSTM layers
+model temporal dependencies and the output layer estimates a mask with
+one value per frequency bin. Two-second segments are used for training.
+
+The GAN generator processes 16,384-sample waveform segments using
+31-sample convolutional filters. Its encoder increases the number of
+channels from 16 to 1,024 and skip connections connect it to the
+decoder. A random latent vector is supplied during training and a
+zero vector is used for deterministic validation and evaluation.
+The discriminator receives the noisy signal together with a clean or
+generated signal and produces a score for the pair.
+
+All three adaptations use the speaker-disjoint training and validation
+split described above. Audio is resampled to 16~kHz and training uses a
+segment selected from the first two seconds of each recording. Models
+are selected using their own validation losses and can be evaluated on
+the same held-out recordings with SNR, PESQ, STOI and DNSMOS. Because
+the objectives differ, their loss values should not be compared directly.
+Training uses a batch size of one and at most 50 epochs. The CNN and RNN
+use Adam with learning rates of 0.0002 and 0.001, respectively. The GAN
+uses RMSprop with a learning rate of 0.0002. For each model, training
+stops after five validation epochs without a qualifying improvement of
+at least 0.0001, and the checkpoint with the lowest validation loss is
+retained. The CNN uses a spectral reconstruction loss, the RNN uses
+mask mean squared error and the GAN is selected using waveform L1 loss.
+Completed test evaluations, when available, are presented in the final tables.
+
+\section{Park and Lee spectral architectures}
+\label{sec:park-architectures}
+
+\citet{park2016} compared spectral mapping with feedforward, recurrent
+and convolutional networks. Their R-CED architecture uses convolution
+along the frequency axis without pooling. The study also considered
+bypass connections. Its three-layer recurrent baseline uses ReLU
+activations rather than LSTM gates. Unlike the waveform CNN and LSTM
+in \tabref{tab:literature-model-architectures}, these models estimate
+clean spectra directly. The architectures examined in this work are
+summarized in \tabref{tab:park-models}.
+
+\begin{table}[htbp]
+ \centering
+ \caption{Park and Lee model configurations adapted for this work.
+ CNN widths describe numbers of filters and RNN widths describe
+ numbers of recurrent units.}
+ \label{tab:park-models}
+ \small
+ \begin{tabular}{p{0.16\textwidth}p{0.33\textwidth}p{0.42\textwidth}}
+  \toprule
+  Model & Layers & Filter or unit counts \\
+  \midrule
+  RNN & 3 recurrent ReLU layers, fully connected output &
+  256--256--256 \\
+  CNN (R-CED) & 15 convolution, ReLU and batch-normalization blocks,
+  output convolution & 10--12--14--15--19--21--23--25\newline
+  23--21--19--15--14--12--10--1 \\
+  \bottomrule
+ \end{tabular}
+\end{table}
+
+The original study used speech sampled at 8~kHz, 256-point transforms,
+eight input frames for the CNN and phase-aware target magnitudes. Its
+experiments used TIMIT speech with added noise, rather than the dataset
+used here. The present adaptations keep the specified filter counts and
+kernel widths, the eight-frame context, the three 256-unit recurrent
+layers and phase-aware spectral mean squared error. The R-CED
+implementation uses same-length frequency padding and does not include
+bypass connections. Inputs and targets are normalized using statistics
+of each noisy segment. Signals are processed at 16~kHz to remain
+compatible with the other experiments, so the frequency resolution and
+time span of each frame differ from the original study. The adaptations
+use the existing speaker-disjoint split and validation-based early
+stopping, rather than the paper's learning-rate schedule and recurrent
+layer pretraining. They are therefore not exact reproductions.
+
+The adapted R-CED has 32,192 trainable parameters and the recurrent
+model has 395,393. They can be evaluated on the same held-out
+recordings as the other models. Full training and evaluation results
+for these two models are not yet available.
+
+\subsection{Previously evaluated neural baselines}
+
+The neural architectures used for both the original five-epoch results
+and the early-stopping experiment are shown in
+\tabref{tab:original-model-architectures}. Their training procedures
+differ, but their network structures are the same.
+
+\begin{table}[htbp]
+ \centering
+ \caption{Neural architectures used in the earlier experiments.}
+ \label{tab:original-model-architectures}
+ \small
+ \begin{tabular}{p{0.13\textwidth}p{0.64\textwidth}r}
+  \toprule
+  Model & Layers & Parameters \\
+  \midrule
+  CNN & Three 2D convolutions, with 16--16--1 output channels &
+  2,625 \\
+  RNN & One bidirectional GRU with 96 units per direction and
+  a 257-bin mask output & 254,081 \\
+  GAN & CNN generator as above and two discriminator convolutions
+  with 8--16 channels, pooling and a linear output & 2,625 + 1,265 \\
+  \bottomrule
+ \end{tabular}
+\end{table}
+
+These are not the Park and Lee models. Their results are reported in
+\tabref{tab:experiment-results} and \tabref{tab:early-stopping-test}.
+
+All three baselines use 512-point short-time Fourier transforms with a
+128-sample hop and a Hann window. Their inputs are log-compressed noisy
+spectral magnitudes and their outputs are masks applied to the noisy
+magnitudes. The waveform is reconstructed using the noisy phase.
+The CNN uses $3 \times 3$ kernels, ReLU hidden activations and a sigmoid
+output. The GRU processes frequency-bin vectors over time and projects
+the 192 combined directional features to a sigmoid mask.
+The GAN generator has the same architecture as the CNN. Its
+discriminator uses $3 \times 3$ stride-two convolutions and leaky ReLU
+activations, followed by global average pooling and a linear score.
+
+The CNN and GRU are trained with spectral magnitude L1 loss. The GAN
+generator uses the same reconstruction loss plus an adversarial
+binary-cross-entropy term weighted by 0.02. Its discriminator is trained
+to distinguish clean and generated magnitudes. Both the initial
+five-epoch and early-stopping experiments use Adam with learning rate
+0.001 and batch size two. In the first experiment, the final epoch was
+used. In the second, the best validation checkpoint was retained as
+described in Section~\ref{sec:early-stopping-results}.
+
+\input{5_results/5_overall_comparison}

@@ -1,0 +1,300 @@
+\clearpage
+\section{Overall comparison}
+\label{sec:overall-comparison}
+
+This section brings together the completed experiments. All test-set scores
+below are averages over the same 824 recordings from two held-out speakers.
+The neural results compare complete configurations, not architecture types
+in isolation. The models are numbered by set. CNN~1, RNN~1 and GAN~1 are
+the original small spectrogram models. CNN~2, RNN~2 and GAN~2 are the
+literature-based adaptations (called the literature CNN, RNN and GAN in
+Section~\ref{sec:literature-models} and in the tables on the final page).
+They are adaptations rather than exact reproductions. Park and Lee
+adaptations are included in the architecture overview, but have not been
+trained and evaluated in a full experiment.
+
+\subsection{Network configurations}
+
+\begin{table}[H]
+ \centering
+ \caption{Original (set 1) and literature-based (set 2) neural model
+ configurations. GAN parameter counts are generator plus discriminator.}
+ \label{tab:overall-networks}
+ \small
+ \begin{tabular}{p{0.19\textwidth}p{0.48\textwidth}p{0.19\textwidth}}
+  \toprule
+  Configuration & Layers and units or channels & Parameters \\
+  \midrule
+  CNN 1 (original) & Three 2D convolutions, 16--16--1 channels & 2,625 \\
+  RNN 1 (original) & One bidirectional GRU, 96 units per direction,
+  257-bin output & 254,081 \\
+  GAN 1 (original) & CNN 1 generator; discriminator with two convolutions,
+  8--16 channels, pooling and output & 2,625 + 1,265 \\
+  CNN 2 (literature) & Waveform encoder--decoder: 9 encoder convolutions,
+  8 decoder transposed convolutions and an output convolution;
+  64--256 channels, skip connections & 6.31 million \\
+  RNN 2 (literature) & Four unidirectional LSTM layers, 1,024 units each,
+  257-bin mask output & 30.71 million \\
+  GAN 2 (literature) & Waveform generator with 11 encoder and 11 decoder
+  convolutions; discriminator with 11 convolutions and output layers &
+  73.10 + 24.37 million \\
+  \bottomrule
+ \end{tabular}
+\end{table}
+
+\tabref{tab:overall-model-descriptions} describes how the two sets differ
+in input, processing and training objective. The networks in set 2 are much
+larger than those in set 1 and use different signal representations and
+losses, so differences in test scores cannot be attributed to network type
+alone.
+
+\begin{table}[H]
+ \centering
+ \caption{Description of the numbered neural models. Set 1 models share the
+ spectrogram representation and objective. Set 2 models follow different
+ published approaches.}
+ \label{tab:overall-model-descriptions}
+ \small
+ \begin{tabular}{p{0.11\textwidth}p{0.20\textwidth}p{0.30\textwidth}p{0.27\textwidth}}
+  \toprule
+  Model & Input and output & Processing & Training objective \\
+  \midrule
+  CNN 1 & Log-compressed noisy STFT magnitude; sigmoid mask, noisy phase &
+  Three $3 \times 3$ 2D convolutions over frequency and time, ReLU &
+  Spectral magnitude L1 \\
+  RNN 1 & Same as CNN 1 & One bidirectional GRU over time frames, linear
+  mask output & Spectral magnitude L1 \\
+  GAN 1 & Same as CNN 1 & CNN 1 as generator; small convolutional
+  discriminator & Spectral L1 plus weighted adversarial term \\
+  CNN 2 & Noisy waveform segment of 2,048 samples; clean waveform estimate &
+  1D convolutions of width 11 with stride 2 and PReLU, transposed-convolution
+  decoder and skip connections; overlapping segments are averaged &
+  L1 on absolute real and imaginary STFT parts \\
+  RNN 2 & Log-compressed noisy STFT magnitude; sigmoid ratio mask, noisy
+  phase & Four unidirectional LSTM layers with 1,024 units &
+  Mean squared error to the ideal ratio mask \\
+  GAN 2 & Pre-emphasized waveform segment of 16,384 samples; waveform
+  estimate & SEGAN-style generator with 31-sample filters, a latent vector
+  (zeros at evaluation) and skip connections; waveform discriminator &
+  Weighted waveform L1 plus adversarial loss \\
+  \bottomrule
+ \end{tabular}
+\end{table}
+
+CNN~2 follows the waveform encoder--decoder of \citet{pandey2019}, RNN~2
+the four-layer LSTM ratio-mask estimator of \citet{chen2017lstm}, and GAN~2
+the SEGAN generator and discriminator of \citet{pascual2017}. CNN~2 and
+GAN~2 operate directly on waveform segments, while RNN~2 and the set 1
+models operate on spectrogram magnitudes. These adaptations omit parts of the
+published procedures, for example the gammatone features of RNN~2 and the
+virtual batch normalization of GAN~2, as described in
+Section~\ref{sec:literature-models}.
+
+\begin{table}[H]
+ \centering
+ \caption{Park and Lee adaptations implemented for future evaluation.}
+ \label{tab:overall-park}
+ \small
+ \begin{tabular}{p{0.17\textwidth}p{0.59\textwidth}r}
+  \toprule
+  Configuration & Layers and units or channels & Parameters \\
+  \midrule
+  R-CED CNN & 15 convolution--ReLU--batch-normalization blocks and
+  an output convolution: 10--12--14--15--19--21--23--25\newline
+  23--21--19--15--14--12--10--1 channels & 32,192 \\
+  ReLU RNN & Three recurrent layers, 256 units each, and a 129-bin
+  output layer & 395,393 \\
+  \bottomrule
+ \end{tabular}
+\end{table}
+
+\subsection{Training and validation}
+
+\tabref{tab:overall-validation} reports the validation loss of the
+checkpoint used for each completed neural evaluation. The original
+five-epoch experiment used the final epoch, while the other runs selected
+the lowest validation loss. Losses with different objectives or signal
+representations cannot be compared directly.
+
+\begin{table}[H]
+ \centering
+ \caption{Completed neural training runs and validation loss of the
+ evaluated checkpoint.}
+ \label{tab:overall-validation}
+ \small
+ \begin{tabular}{p{0.27\textwidth}rrrp{0.28\textwidth}}
+  \toprule
+  Configuration & Epochs & Selected & Validation loss & Loss type \\
+  \midrule
+  CNN 1, five epochs & 5 & 5 & 0.076917 & Spectral magnitude L1 \\
+  RNN 1, five epochs & 5 & 5 & 0.043445 & Spectral magnitude L1 \\
+  GAN 1, five epochs & 5 & 5 & 0.085806 & Spectral magnitude L1 \\
+  CNN 1, early stop & 14 & 14 & 0.075943 & Spectral magnitude L1 \\
+  RNN 1, early stop & 21 & 16 & 0.040716 & Spectral magnitude L1 \\
+  GAN 1, early stop & 7 & 2 & 0.082125 & Spectral magnitude L1 \\
+  CNN 2 & 22 & 17 & 0.018853 & Spectral-feature L1 \\
+  RNN 2 & 23 & 22 & 0.046458 & Mask MSE \\
+  GAN 2 & 6 & 1 & 1.000001 & Pre-emphasized waveform L1 \\
+  \bottomrule
+ \end{tabular}
+\end{table}
+
+The original five-epoch GAN had its lowest validation loss at epoch two,
+but its fifth epoch was evaluated. The early-stopped runs selected their
+best checkpoints using validation data rather than test scores.
+\figref{fig:overall-five-loss} shows the original five-epoch histories.
+The GAN training objective includes an adversarial term, while its
+validation curve measures spectral reconstruction only.
+
+\begin{figure}[H]
+ \centering
+ \includegraphics[width=\textwidth]{images/five_epoch_losses.png}
+ \caption{Training objectives and validation spectral L1 losses for the
+ original five-epoch runs. The GAN training objective includes an
+ adversarial term.}
+ \label{fig:overall-five-loss}
+\end{figure}
+
+\figref{fig:overall-early-cnn-rnn} and
+\figref{fig:overall-early-gan} show the early-stopped runs. The RNN reached
+its validation minimum at epoch 16, while the CNN's small improvement at
+epoch 14 did not reset the patience counter. The GAN reached its minimum
+at epoch two. Its training curve shows reconstruction loss rather than the
+full adversarial generator objective.
+
+\begin{figure}[H]
+ \centering
+ \includegraphics[width=0.48\textwidth]{images/early_stopped_cnn_loss.pdf}
+ \hfill
+ \includegraphics[width=0.48\textwidth]{images/early_stopped_rnn_loss.pdf}
+ \caption{Original early-stopped CNN and RNN training and validation
+ spectral L1 losses.}
+ \label{fig:overall-early-cnn-rnn}
+\end{figure}
+
+\begin{figure}[H]
+ \centering
+ \includegraphics[width=0.48\textwidth]{images/early_stopped_gan_loss.pdf}
+ \hfill
+ \includegraphics[width=0.48\textwidth]{images/early_stopped_validation_comparison.pdf}
+ \caption{Original early-stopped GAN reconstruction losses and validation
+ spectral L1 comparison across the three configurations.}
+ \label{fig:overall-early-gan}
+\end{figure}
+
+CNN~2's validation loss fluctuates and reaches its minimum
+at epoch 17 (\figref{fig:overall-lit-cnn}). RNN~2 reaches
+its minimum at epoch 22 (\figref{fig:overall-lit-rnn}).
+\figref{fig:overall-lit-gan} shows that GAN~2's validation
+loss remains approximately one across all six epochs, while its training
+objective varies greatly. The GAN training objective includes weighted
+waveform reconstruction and an adversarial term, whereas validation uses
+waveform reconstruction alone. Inspection of three validation segments
+from the selected checkpoint found generator outputs saturated near $-1$
+or $1$. This indicates a problem with this run, not a general conclusion
+about GANs.
+
+\begin{figure}[H]
+ \centering
+ \includegraphics[width=0.48\textwidth]{images/literature_cnn_train_loss.png}
+ \hfill
+ \includegraphics[width=0.48\textwidth]{images/literature_cnn_validation_loss.png}
+ \caption{CNN~2 (literature-based) training and validation spectral-feature
+ L1 losses.}
+ \label{fig:overall-lit-cnn}
+\end{figure}
+
+\begin{figure}[H]
+ \centering
+ \includegraphics[width=0.48\textwidth]{images/literature_rnn_train_loss.png}
+ \hfill
+ \includegraphics[width=0.48\textwidth]{images/literature_rnn_validation_loss.png}
+ \caption{RNN~2 (literature-based) training and validation mask MSE.}
+ \label{fig:overall-lit-rnn}
+\end{figure}
+
+\begin{figure}[H]
+ \centering
+ \includegraphics[width=0.48\textwidth]{images/literature_gan_train_loss.png}
+ \hfill
+ \includegraphics[width=0.48\textwidth]{images/literature_gan_validation_loss.png}
+ \caption{GAN~2 (literature-based) training objective and validation waveform
+ L1 loss. The two plots have different scales and objectives.}
+ \label{fig:overall-lit-gan}
+\end{figure}
+
+\subsection{Held-out test scores}
+
+\tabref{tab:overall-neural-scores} compares neural runs with the noisy
+baseline. PESQ is wideband. DNSMOS provides overall quality (OVRL), speech
+quality (SIG), background quality (BAK) and P.808 predictions. The
+GAN~2's poor scores are consistent with the observed saturated
+output and should not be treated as representative of all GAN systems.
+
+\begin{table}[H]
+ \centering
+ \caption{Mean test scores for all completed neural configurations.
+ Each row contains 824 recordings.}
+ \label{tab:overall-neural-scores}
+ \small
+ \setlength{\tabcolsep}{4pt}
+ \resizebox{\textwidth}{!}{%
+ \begin{tabular}{lrrrrrrr}
+  \toprule
+  Configuration & SNR (dB) & PESQ & STOI & OVRL & SIG & BAK & P.808 \\
+  \midrule
+  Noisy & 8.450 & 1.967 & 0.921 & 2.682 & 3.323 & 3.108 & 3.085 \\
+  CNN 1, five epochs & 15.547 & 2.172 & 0.887 & 2.707 & 3.236 & 3.386 & 3.071 \\
+  RNN 1, five epochs & 17.778 & 2.562 & 0.935 & 3.033 & 3.358 & 3.918 & 3.315 \\
+  GAN 1, five epochs & 13.982 & 2.308 & 0.905 & 2.817 & 3.370 & 3.427 & 3.264 \\
+  CNN 1, early stop & 15.641 & 2.210 & 0.892 & 2.707 & 3.254 & 3.342 & 3.094 \\
+  RNN 1, early stop & 17.555 & 2.554 & 0.938 & 3.061 & 3.398 & 3.908 & 3.336 \\
+  GAN 1, early stop & 14.835 & 2.303 & 0.898 & 2.772 & 3.303 & 3.417 & 3.192 \\
+  CNN 2 & 15.372 & 2.347 & 0.921 & 3.034 & 3.325 & 3.975 & 3.242 \\
+  RNN 2 & 14.234 & 2.557 & 0.939 & 3.000 & 3.404 & 3.778 & 3.283 \\
+  GAN 2 & -20.281 & 1.115 & 0.296 & 1.281 & 1.622 & 1.697 & 2.159 \\
+  \bottomrule
+ \end{tabular}%
+ }
+\end{table}
+
+\tabref{tab:overall-filter-scores} gives the same measures for the original
+and library filter configurations. The two columns of implementations in
+Section~\ref{sec:library-filter-results} are shown here as separate rows.
+The results depend on the chosen settings and do not establish a general
+ranking of filter families.
+
+\begin{table}[H]
+ \centering
+ \caption{Mean test scores for original and library filter configurations.
+ Each row contains 824 recordings.}
+ \label{tab:overall-filter-scores}
+ \small
+ \setlength{\tabcolsep}{4pt}
+ \resizebox{\textwidth}{!}{%
+ \begin{tabular}{lrrrrrrr}
+  \toprule
+  Configuration & SNR (dB) & PESQ & STOI & OVRL & SIG & BAK & P.808 \\
+  \midrule
+  Noisy & 8.450 & 1.967 & 0.921 & 2.682 & 3.323 & 3.108 & 3.085 \\
+  Wiener, original & 16.025 & 2.309 & 0.909 & 2.743 & 3.253 & 3.471 & 3.221 \\
+  Spectral mild, original & 11.130 & 2.144 & 0.922 & 2.697 & 3.329 & 3.156 & 3.149 \\
+  Spectral strong, original & 15.017 & 2.333 & 0.917 & 2.732 & 3.281 & 3.360 & 3.139 \\
+  NLMS, original & 0.886 & 1.344 & 0.790 & 2.049 & 2.620 & 2.570 & 2.788 \\
+  Wavelet, original & 8.106 & 1.957 & 0.898 & 2.681 & 3.217 & 3.302 & 3.013 \\
+  Wiener, library & 7.250 & 1.440 & 0.804 & 2.626 & 3.241 & 3.140 & 2.741 \\
+  Spectral mild, library & 8.352 & 1.894 & 0.917 & 2.686 & 3.327 & 3.122 & 3.086 \\
+  Spectral strong, library & 7.969 & 1.708 & 0.904 & 2.672 & 3.309 & 3.126 & 3.075 \\
+  NLMS, library & 0.886 & 1.344 & 0.790 & 2.049 & 2.620 & 2.570 & 2.788 \\
+  Wavelet, library & 8.476 & 2.067 & 0.915 & 2.732 & 3.331 & 3.250 & 3.075 \\
+  \bottomrule
+ \end{tabular}%
+ }
+\end{table}
+
+For example, the early-stopped CNN~1 and GAN~1 improve SNR and PESQ
+over noisy speech but reduce mean STOI. RNN~2 has the highest
+mean STOI among the neural configurations in this table, while the
+five-epoch RNN~1 has the highest mean PESQ. These observations are
+limited to the tested systems and recordings. Objective scores do not
+replace listening tests, and the two-speaker test set limits generalization.
