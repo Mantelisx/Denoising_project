@@ -180,12 +180,16 @@ def evaluate_signal(reference, estimate, scorer):
 
 
 def evaluate_methods(test_pairs, methods, output_dir, mode, example_name="p232_001.wav",
-                     *, include_noisy=True):
+                     *, include_noisy=True, checkpoint_path=None):
     if not methods and not include_noisy:
         raise ValueError("At least one method is required when the noisy baseline is disabled")
     if "noisy" in methods:
         raise ValueError("'noisy' is reserved for the unprocessed baseline")
     output_dir.mkdir(parents=True, exist_ok=True)
+    if checkpoint_path is not None:
+        checkpoint_path = Path(checkpoint_path)
+        with checkpoint_path.open("x", encoding="utf-8", newline="") as checkpoint:
+            checkpoint.write("file,speaker,method,snr_db,pesq_wb,stoi,dnsmos_ovrl,dnsmos_sig,dnsmos_bak,dnsmos_p808\n")
     scorer = ensure_dnsmos()
     rows = []
     example = None
@@ -201,6 +205,8 @@ def evaluate_methods(test_pairs, methods, output_dir, mode, example_name="p232_0
             metrics = evaluate_signal(clean, signal, scorer)
             rows.append({"file": pair.name, "speaker": pair.speaker, "method": name, **metrics})
             print(f"{pair.name} {name}: SNR {metrics['snr_db']:.2f} dB")
+        if checkpoint_path is not None:
+            pd.DataFrame(rows[-len(signals):]).to_csv(checkpoint_path, mode="a", header=False, index=False)
         if pair.name == example_name:
             example = (clean, signals)
     if example is None:

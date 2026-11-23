@@ -1,5 +1,4 @@
-"""Classical single-channel filters (see report section 2: spectral subtraction
-and Wiener filtering). All of them work on the STFT and keep the noisy phase."""
+"""Classical single-channel speech enhancement filters."""
 import numpy as np
 from scipy.signal import istft, stft
 
@@ -59,3 +58,51 @@ def wiener_oracle(noisy, clean, sr):
     S_pow = np.abs(to_stft(clean, sr)) ** 2
     V_pow = np.abs(to_stft(noisy - clean, sr)) ** 2
     return from_stft(S_pow / (S_pow + V_pow + 1e-12) * Y, sr, len(noisy))
+
+
+def adaptive_line_enhancer(x, sr, delay_ms=2.0, taps=32, step_size=0.1, epsilon=1e-8):
+    """Estimate predictable signal components using delayed-input NLMS."""
+    x = np.asarray(x, dtype=np.float64)
+    if x.ndim != 1 or not np.isfinite(x).all():
+        raise ValueError("Input must be a finite mono signal")
+    if (not np.isfinite([sr, delay_ms, step_size, epsilon]).all()
+            or sr <= 0 or delay_ms <= 0 or isinstance(taps, bool)
+            or not isinstance(taps, (int, np.integer)) or taps < 1
+            or not 0 < step_size < 2 or epsilon <= 0):
+        raise ValueError("Invalid adaptive filter parameters")
+    delay = max(1, round(delay_ms * sr / 1000))
+    start = delay + taps - 1
+    result = x.copy()
+    weights = np.zeros(taps)
+    for n in range(start, len(x)):
+        reference = x[n - delay - taps + 1:n - delay + 1][::-1]
+        prediction = np.dot(weights, reference)
+        error = x[n] - prediction
+        weights += (step_size * error / (epsilon + np.dot(reference, reference))) * reference
+        result[n] = prediction
+    return result
+
+
+def wavelet_threshold(x, sr, noise_ms=200, wavelet="db4", level=4):
+    """Soft-threshold wavelet details using noise from the initial segment."""
+    import pywt
+
+    x = np.asarray(x, dtype=np.float64)
+    if x.ndim != 1 or not np.isfinite(x).all():
+        raise ValueError("Input must be a finite mono signal")
+    if (not np.isfinite([sr, noise_ms]).all() or sr <= 0 or noise_ms <= 0
+            or isinstance(level, bool) or not isinstance(level, (int, np.integer))
+            or level < 1):
+        raise ValueError("Invalid wavelet filter parameters")
+    wavelet = pywt.Wavelet(wavelet)
+    noise_samples = min(len(x), max(1, round(sr * noise_ms / 1000)))
+    if pywt.dwt_max_level(noise_samples, wavelet.dec_len) < level:
+        raise ValueError("Initial noise segment is too short for the wavelet level")
+    coeffs = pywt.wavedec(x, wavelet, mode="symmetric", level=level)
+    noise_coeffs = pywt.wavedec(x[:noise_samples], wavelet, mode="symmetric", level=level)
+    filtered = [coeffs[0]]
+    for detail, noise_detail in zip(coeffs[1:], noise_coeffs[1:]):
+        sigma = np.median(np.abs(noise_detail - np.median(noise_detail))) / 0.6744897501960817
+        threshold = sigma * np.sqrt(2 * np.log(len(detail)))
+        filtered.append(pywt.threshold(detail, threshold, mode="soft") if threshold > 0 else detail)
+    return pywt.waverec(filtered, wavelet, mode="symmetric")[:len(x)]

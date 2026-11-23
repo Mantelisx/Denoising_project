@@ -1,6 +1,7 @@
 """Evaluate one saved neural model or classical filter at a time."""
 
 import json
+from pathlib import Path
 
 from analysis.experiment_utils import ROOT, SAMPLE_RATE, evaluate_methods, experiment_splits
 from steps.denoise_lib.filters import (
@@ -22,17 +23,20 @@ FILTER_METHODS = {
 }
 
 
-def load_neural_method(name, checkpoint_mode, test_pairs):
-    if name not in NEURAL_METHODS:
+def load_neural_method(name, checkpoint_mode, test_pairs, *, checkpoint_path=None):
+    if name not in NEURAL_METHODS | {"cnn"}:
         raise ValueError(f"Unknown neural method: {name}")
     if checkpoint_mode not in {"quick", "full"}:
         raise ValueError("Checkpoint mode must be 'quick' or 'full'")
-    path = ROOT / "result" / "experiments" / checkpoint_mode / "neural" / f"{name}.pt"
+    path = (ROOT / "result" / "experiments" / checkpoint_mode / "neural" / f"{name}.pt"
+            if checkpoint_path is None else Path(checkpoint_path))
     if not path.is_file():
-        raise FileNotFoundError(
-            f"Checkpoint not found: {path}. Run cnns.ipynb with "
-            f"RUN_MODE = '{checkpoint_mode}' first."
-        )
+        if checkpoint_path is None:
+            raise FileNotFoundError(
+                f"Checkpoint not found: {path}. Run cnns.ipynb with "
+                f"RUN_MODE = '{checkpoint_mode}' first."
+            )
+        raise FileNotFoundError(f"Checkpoint not found: {path}.")
 
     import torch
     from analysis.neural_models import CNNMask, HOP, N_FFT, RNNMask, enhance

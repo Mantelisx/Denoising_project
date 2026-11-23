@@ -1,3 +1,13 @@
 numpy
 scipy
 matplotlib
+pandas
+jinja2
+torch
+pesq
+pystoi
+tqdm
+onnxruntime
+librosa
+soundfile
+requests
