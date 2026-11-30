@@ -1,50 +1,27 @@
 \subsection{Hybrid methods}
-TODO: do we need? im not sure w this.
 \label{sec:hybrid}
-Hybrid systems combine different processing methods or network structures.
-The combination can use traditional signal processing with a neural network,
-or use several neural components in the same system. The following examples
-show different ways to combine these components. They do not imply that every
-combination improves performance.
+
+Hybrid speech enhancement can be implemented by combining two neural networks or
+two traditional filters, or by including a filter with a neural network.
+Examples include combining the wavelet transform with spectral subtraction and
+combining correlation cancelling with log-MMSE estimation
+\citep{iqbal2025hybrid,asbai2022hybrid}, as well as using DNN speech
+reconstruction followed by Kalman filtering \citep{yu2020hybrid}. Hybrid designs
+can also combine neural components, such as a CNN with a LSTM network for
+phase-sensitive mask estimation \citep{hasannezhad2021hybrid}. Wiener filtering
+and a deep CNN have also been compared as separate approaches, rather than
+combined into one system \citep{hepsiba2022}.
 
 \citet{valin2018} combine a recurrent network with a pitch filter in RNNoise.
-The network estimates gains for frequency bands, and the pitch filter
-attenuates noise between pitch harmonics. In the reported evaluation, the
-system ran in real time on a low-power processor and achieved higher quality
-than the traditional estimator used as a baseline. This result applies to the
-tested implementation and conditions.
-
-Another approach uses a network to estimate parameters for a traditional
-estimator. For example, a network can estimate an a priori signal-to-noise
-ratio $\hat{\xi}$, which can then be used to calculate a Wiener gain
-$H=\hat{\xi}/(1+\hat{\xi})$ \citep{nicolson2019}. The gain is interpretable,
-but an error in the estimated ratio can still lead to speech distortion or
-residual noise.
-
-DTLN combines two LSTM-based processing stages \citep{westhausen2020}. The
-first stage estimates a mask in the short-time Fourier transform (STFT)
-domain. Its output is reconstructed using the noisy phase. The second stage
-uses a learned signal representation to produce the final estimate.
-\figref{fig:hybrid} summarizes the processing order.
-
-\begin{figure}[htbp]
- \centering
- \small
- \begin{tabular}{c}
- \fbox{\parbox{0.72\textwidth}{\centering Noisy speech}}\\[0.4em]
- $\downarrow$\\[0.4em]
- \fbox{\parbox{0.72\textwidth}{\centering STFT and LSTM mask estimation}}\\[0.4em]
- $\downarrow$\\[0.4em]
- \fbox{\parbox{0.72\textwidth}{\centering Reconstruction with noisy phase}}\\[0.4em]
- $\downarrow$\\[0.4em]
- \fbox{\parbox{0.72\textwidth}{\centering Learned representation and second LSTM stage}}\\[0.4em]
- $\downarrow$\\[0.4em]
- \fbox{\parbox{0.72\textwidth}{\centering Enhanced speech}}
- \end{tabular}
- \caption{Simplified processing stages of DTLN, based on
- \citet{westhausen2020}. The diagram omits internal network layers.}
- \label{fig:hybrid}
-\end{figure}
+The network estimates gains for frequency bands, and the pitch filter attenuates
+noise between pitch harmonics. In the reported evaluation, the system ran in
+real time on a low-power processor and achieved higher quality than the
+traditional estimator used as a baseline. Another approach uses a network to
+estimate parameters for a traditional estimator. For example, a network can
+estimate an a priori signal-to-noise ratio $\hat{\xi}$, which can then be used
+to calculate a Wiener gain $H=\hat{\xi}/(1+\hat{\xi})$ \citep{nicolson2019}.
+DTLN (dual-signal transformation LSTM net work) combines two LSTM-based
+processing stages \citep{westhausen2020}.
 
 Other systems combine different neural components. DCCRN combines a
 convolutional encoder -- decoder and recurrent layers for complex-valued
@@ -52,32 +29,9 @@ spectral processing \citep{hu2020}. CMGAN uses a conformer-based generator and
 a metric discriminator. Its decoder estimates magnitude and complex spectra
 and combines them for reconstruction \citep{cao2022}. These are different
 architectures, so their results should be compared under the same test
-conditions. \tabref{tab:hybrid} summarizes these examples.
-
-\begin{table}[htbp]
-\centering
-\caption{Examples of combined speech-enhancement methods.}
-\label{tab:hybrid}
-\small
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
-\toprule
-System & Components & Combination\\
-\midrule
-RNNoise \citep{valin2018} & Recurrent network and pitch filter & Band gains and pitch filtering\\
-DTLN \citep{westhausen2020} & Two LSTM-based stages & STFT followed by a learned representation\\
-DCCRN \citep{hu2020} & Convolutional and recurrent layers & Complex spectral enhancement\\
-CMGAN \citep{cao2022} & Conformer generator and metric discriminator & Spectral estimation and metric-based training\\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-Combining components lets a system use different representations or processing
-operations. For example, DTLN uses both an STFT and a learned representation,
-while RNNoise combines learned gains with pitch filtering. The effect of each
-component depends on the system and data.
+conditions.
 
 Several components can also increase design and testing effort. Errors from an
 earlier stage may affect a later stage, and the computational cost depends on
 all stages. To assess a combination, its components should be compared
-separately where possible, using the same data, quality measures, hardware and
-latency requirements.
+separately where possible, using the same data, quality measures, requirements.

@@ -1,78 +1,29 @@
 \subsection{Convolutional neural networks (CNNs)}
 \label{sec:cnn}
 A convolutional layer applies a learned filter across its input. The filter
-can detect local patterns in a waveform or spectrogram. For a one-dimensional
-signal, a causal layer can be written as
-\begin{equation}
- h^{(\ell)}_c[n]=\phi\!\left(b^{(\ell)}_c+
- \sum_{c'}\sum_{q=0}^{K-1}W^{(\ell)}_{c,c',q}\,
- h^{(\ell-1)}_{c'}[n-d_\ell q]\right),
-\end{equation}
-where $c$ is the output channel, $K$ is the kernel length, $d_\ell$ is the
-dilation and $\phi$ is the activation function. This layer uses the current
-sample and past samples, so it is causal. A centered kernel may also use future
-samples. A two-dimensional convolution can be applied across time and frequency
-in a spectrogram.
+can detect local patterns in a waveform or spectrogram.
 
-The part of the input that can influence one output sample is the receptive
-field. For stride-one layers it is
-\begin{equation}
- R=1+\sum_{\ell=1}^{L}(K_\ell-1)\,d_\ell.
-\end{equation}
-This formula assumes no striding or downsampling. Dilation increases the
-receptive field without increasing the number of kernel weights for a fixed
-kernel size. Additional layers or wider kernels increase the computation.
-In a causal network the field contains present and past samples. A non-causal
-network may also need future samples.
-
-An encoder -- decoder network transforms the input into intermediate features
-and then produces an enhanced output. Skip connections pass encoder features
-to the corresponding decoder layers. \figref{fig:cnn} illustrates this
-structure. A causal waveform-based example is described by
-\citet{defossez2020}.
+A simple convolutional network design is shown below (\figref{fig:cnn_mask}).
 
 \begin{figure}[htbp]
  \centering
- \includegraphics[width=\textwidth]{images/cnn_encoder_decoder.png}
- \caption{Simplified convolutional encoder -- decoder with skip connections,
- based on the architecture described by \citet{defossez2020}. Depending on the
- model, the output can be a mask or a direct estimate.}
- \label{fig:cnn}
+ \includegraphics[width=0.6\textwidth]{images/cnn_mask_network1.png}
+ \caption{Convolutional neural network.}
+ \label{fig:cnn_mask}
 \end{figure}
 
-\citet{park2016} use a fully convolutional network that maps noisy spectra to
-clean ones. \citet{fu2017} instead work on the raw waveform, in an end-to-end
-way: waveform in and waveform out. The causal waveform model of
-\citet{defossez2020} follows the encoder -- decoder structure with skip
-connections and runs in real time on a laptop CPU.
+An encoder -- decoder network transforms the input into intermediate features
+and then produces an enhanced output. Skip connections pass encoder features
+to the corresponding decoder layers. 
+
+\citet{park2016} use a convolutional network that maps noisy spectra to
+clean ones. The causal waveform model of
+\citet{defossez2020} follows the encoder -- decoder structure.
 
 Two output approaches are masking and direct mapping. A \emph{masking} network
-estimates a gain and applies it to the noisy spectrum,
-$\hat{S}=M_\theta(Y)\odot Y$ \citep{wang2014}. A \emph{mapping} network
-predicts the clean signal or spectrum directly \citep{park2016,fu2017}.
-For example, a loss function can combine waveform and magnitude-spectrum
-errors at several resolutions:
-\begin{equation}
- \mathcal{L}(\theta)=\lambda_t\norm{\hat{s}-s}_1+
- \lambda_f\sum_{r\in\mathcal{R}}
- \norm{\,|\operatorname{STFT}_r(\hat{s})|
-       -|\operatorname{STFT}_r(s)|\,}_1,
- \label{eq:cnnloss}
-\end{equation}
-where $\lambda_t,\lambda_f\geq0$ are weights. This equation is an illustrative
-loss, not the exact objective of every cited network. For example,
-\citet{defossez2020} combine time- and frequency-domain losses. A
-magnitude-only loss does not directly measure phase error. Supervised training
-also requires aligned noisy inputs and clean targets.
-
-Sharing filter weights can reduce the number of parameters compared with a
-fully connected layer. Convolutions can also be evaluated in parallel across
-positions. The computational cost depends on the architecture and hardware.
-\citet{defossez2020} demonstrate real-time processing on a laptop CPU for their
-particular causal model.
+estimates a gain and applies it to the noisy spectrum.
+The computational cost depends on the architecture and hardware.
 
 A CNN depends on its training data and may not perform as well on recordings
-from different conditions. A limited receptive field also limits the context
-available to an output. A wider field does not require look-ahead unless it
-includes future samples. Evaluation should include unseen speakers, microphones
-and noise conditions, as well as measurements of delay and speech quality.
+from different conditions. Evaluation should include unseen speakers and noise
+types.

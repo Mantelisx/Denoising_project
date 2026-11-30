@@ -12,49 +12,14 @@ Here $\mathbf{x}_m$ is the feature vector of the noisy frame (for example the
 log-magnitude spectrum) and $\hat{\mathbf{z}}_m$ is the output, which can be a
 mask or a clean spectrum. The hidden state carries information from previous
 frames, but its finite size limits the information it can retain.
-\figref{fig:rnn} shows an LSTM-based mask estimator, as used in DTLN
+\figref{fig:rnn} shows an LSTM-based mask estimator, as used in other works
 \citep{westhausen2020}.
 
 \begin{figure}[htbp]
  \centering
  \includegraphics[width=0.95\textwidth]{images/rnn_enhancement.png}
- \caption{Simplified LSTM-based mask estimation, based on the first stage of
- DTLN \citep{westhausen2020}. The state passes between frames, and the estimated
- mask $\hat{\mathbf{M}}_m$ is applied to the noisy spectrum $\mathbf{Y}_m$.}
+ \caption{Simplified LSTM-based mask estimation.}
  \label{fig:rnn}
 \end{figure}
 
-Training a basic RNN on long sequences can be affected by vanishing or exploding
-gradients. Long short-term memory (LSTM) networks use gates to control the
-information stored in and retrieved from a cell state:
-\begin{align}
- \mathbf{i}_m&=\sigma(\mathbf{W}_i[\mathbf{x}_m;\mathbf{h}_{m-1}]+\mathbf{b}_i),\\
- \mathbf{f}_m&=\sigma(\mathbf{W}_f[\mathbf{x}_m;\mathbf{h}_{m-1}]+\mathbf{b}_f),\\
- \mathbf{o}_m&=\sigma(\mathbf{W}_o[\mathbf{x}_m;\mathbf{h}_{m-1}]+\mathbf{b}_o),\\
- \tilde{\mathbf{c}}_m&=\tanh(\mathbf{W}_c[\mathbf{x}_m;\mathbf{h}_{m-1}]+\mathbf{b}_c),\\
- \mathbf{c}_m&=\mathbf{f}_m\odot\mathbf{c}_{m-1}
- +\mathbf{i}_m\odot\tilde{\mathbf{c}}_m,\\
- \mathbf{h}_m&=\mathbf{o}_m\odot\tanh(\mathbf{c}_m),
-\end{align}
-where $\mathbf{i}_m$, $\mathbf{f}_m$ and $\mathbf{o}_m$ are the input, forget
-and output gates, and $\mathbf{c}_m$ is the cell state. The gated recurrent unit
-(GRU) is another gated recurrent architecture. DTLN uses LSTM layers in two
-successive enhancement stages \citep{westhausen2020}.
 
-An RNN can use waveform, spectral or mask-based training objectives.
-A unidirectional RNN uses the current and previous inputs. It can process
-frames sequentially when feature extraction and reconstruction are also
-causal. A bidirectional LSTM uses context in both directions. Processing
-therefore requires future frames, either for the full recording or within a
-chunk. Its latency depends on the implementation.
-
-The hidden state provides temporal context without requiring the complete
-recording as input. Gated units control the information passed between frames.
-\citet{westhausen2020} report frame-by-frame real-time processing for DTLN.
-
-Recurrent state updates depend on the previous frame, which limits
-parallelization across time. State initialization and resets can also affect the
-output. A comparison should report how state is handled, the available future
-context, processing time and speech-quality measurements. Combining recurrent
-and convolutional layers is another option (Section~\ref{sec:hybrid}), but
-its benefit must be tested for each system.

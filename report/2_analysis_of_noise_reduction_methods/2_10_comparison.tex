@@ -1,7 +1,7 @@
 \subsection{Comparative analysis}
 \label{sec:comparison}
 \tabref{tab:assumptions} compares example implementations of the reviewed
-methods. It is not a ranking: requirements and results depend on the
+methods. The results depend on the
 individual system. Traditional methods may estimate noise statistics or filter
 weights from the recording even when no training dataset is used.
 
@@ -15,12 +15,19 @@ weights from the recording even when no training dataset is used.
 Method & Needs & Main advantage & Typical weakness\\
 \midrule
 Spectral subtraction & Noisy signal, noise estimate & Low computational cost & Musical noise, speech attenuation\\
-Adaptive LMS/NLMS/RLS & Primary signal and reference, or delayed input & Online filter adaptation & Reference assumptions, speech distortion\\
-Wiener filtering & Noisy signal, estimated statistics & Defined mean-square error objective & Inaccurate statistics, speech attenuation\\
-Wavelet thresholding & Noisy signal, threshold or noise estimate & Multi-scale signal representation & Speech attenuation, threshold selection\\
-CNN & Training examples & Learned local features & Unseen conditions, limited context\\
-RNN / LSTM & Training sequences & Temporal state & Sequential state updates\\
-GAN & Training pairs and discriminator & Adversarial training objective & Training balance, content errors\\
+\midrule
+Adaptive LMS/NLMS/RLS & Primary signal and reference, or delayed input & Filter adaptation & Reference assumptions, speech distortion\\
+\midrule
+Wiener filtering & Noisy signal, estimated statistics & Defined mean-square error objective & Speech attenuation\\
+\midrule
+Wavelet thresholding & Noisy signal, threshold or noise estimate & Preserving signal details & Speech attenuation, threshold selection\\
+\midrule
+CNN & Training data & Learned local features & Unseen conditions, limited context\\
+\midrule
+RNN / LSTM & Training datas & Temporal state & Sequential state updates\\
+\midrule
+GAN & Training data & Adversarial training objective & Training balance, content errors\\
+\midrule
 Hybrid & Depends on the system & Combines processing approaches & Cost and tuning of components\\
 \bottomrule
 \end{tabularx}
@@ -28,58 +35,10 @@ Hybrid & Depends on the system & Combines processing approaches & Cost and tunin
 
 At inference, the clean target is generally not available. Traditional methods
 use assumptions and estimated statistics, while neural methods use parameters
-learned from training data. Both can be affected when the recording differs
-from their assumptions or training conditions.
+learned from training data. Both can be affected when the recording differs from
+their assumptions or training conditions.
 
-For a fixed real gain $0\leq H\leq1$ and uncorrelated speech and noise, the
-mean-square error has two parts:
-\begin{equation}
- \E[|S-HY|^2]=|1-H|^2\,\Phi_s+|H|^2\,\Phi_g.
- \label{eq:tradeoff}
-\end{equation}
-The first term represents speech distortion and the second represents residual
-noise. Within this gain range, reducing $H$ reduces residual noise but increases
-speech distortion. Under these assumptions, the Wiener gain minimizes the
-mean-square error.
-
-Neural models use patterns learned from data, but their output can also contain
+Neural network models use patterns learned from data, but their output can also contain
 residual noise or speech distortion. Generative outputs should be assessed for
 content preservation as well as naturalness. A natural-sounding result is not
 necessarily an accurate reconstruction of the words that were spoken.
-
-For frame-based subtraction or Wiener filtering, the FFT costs about
-$O(N\log N)$ per frame and applying the gain $O(N)$. LMS and NLMS need about
-$O(L)$ operations per sample, and standard RLS needs $O(L^2)$. The cost of CNNs
-and RNNs depends on the number of layers, their widths and the input
-representation, so no general ranking can be given without those details. A
-GAN such as SEGAN uses its generator at inference \citep{pascual2017}.
-A hybrid system must
-account for the cost of each of its components.
-
-The real-time factor is
-\begin{equation}
- \mathrm{RTF}=\frac{t_{\mathrm{processing}}}{t_{\mathrm{audio}}}.
-\end{equation}
-A value below one means that the audio is processed faster than it plays,
-but it does not mean that the delay is small. A non-causal model can have a
-low RTF and still need the whole recording before it gives any output. A fair
-comparison should therefore also report the look-ahead, the chunk size, the
-hardware, the memory use and the latency, not only the RTF.
-
-\begin{itemize}
-\item \textbf{Stable noise, little computing power, no training data:} a
-tuned Wiener filter or spectral subtraction, with a check of how weak speech
-is treated.
-\item \textbf{A reliable noise reference is available:} NLMS or RLS, with a test
-for speech leaking into the reference.
-\item \textbf{Real-time speech communication:} compact causal CNN or RNN
-systems, or a hybrid such as a network with a classical pitch filter, compared
-with classical baselines under the same delay limit.
-\item \textbf{Offline restoration:} compare generative and deterministic
-models, and assess words and speaker identity as well as perceived quality.
-\item \textbf{Unknown environments or sensitive recordings:} keep a
-conservative baseline and the original audio, and study failure cases instead
-of relying on one average score.
-\end{itemize}
-These are practical rules of thumb, not statements that one method is always
-better than another.

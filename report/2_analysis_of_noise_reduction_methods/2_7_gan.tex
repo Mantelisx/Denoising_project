@@ -12,22 +12,15 @@ generated one (\figref{fig:gan}). The conditional GAN objective of
  &+\E_{y,z}[\log(1-D_\psi(G_\theta(y,z),y))].
  \label{eq:gan}
 \end{align}
-One possible generator objective combines a non-saturating adversarial loss
-with a reconstruction term:
-\begin{equation}
- \mathcal{L}_G=-\E_{y,z}[\log D_\psi(G_\theta(y,z),y)]
- +\lambda_{\mathrm{rec}}\,\E_{s,y,z}[\norm{G_\theta(y,z)-s}_1].
-\end{equation}
+
 SEGAN operates directly on the waveform and uses a least-squares adversarial
 objective with a reconstruction term \citep{pascual2017}. The equations above
-illustrate a conditional GAN. They are not SEGAN's exact loss.
+illustrate a conditional GAN. 
 
 \begin{figure}[htbp]
  \centering
  \includegraphics[width=0.95\textwidth]{images/gan.png}
- \caption{Simplified conditional GAN training for speech enhancement, based on
- \citet{pascual2017}. The discriminator receives clean or generated speech
- paired with the noisy input.}
+ \caption{Simplified conditional GAN training for denoising.}
  \label{fig:gan}
 \end{figure}
 
@@ -40,13 +33,13 @@ A conventional discriminator is not designed to optimize a specific speech
 quality metric. MetricGAN \citep{metricgan2019} trains a discriminator to
 approximate a chosen metric and uses its output to guide the generator.
 CMGAN \citep{cao2022} applies this idea with a conformer-based generator in
-the time -- frequency domain. A result on one metric should be supplemented
-with other quality and intelligibility measures or listening tests.
+the time -- frequency domain. 
 
 The adversarial objective encourages generated outputs to resemble the
 distribution of clean training examples. In SEGAN, the discriminator is used
-during training. The generator produces enhanced speech at inference
-\citep{pascual2017}. Runtime depends on the generator architecture and hardware.
+during training. Advantage is that no inference is needed at learning phase, and
+other aspects could be incorporated into the model \citep{mirza2014}. Runtime
+depends on the generator architecture and hardware. Theese models can be applied in speech denoising
 
 Adversarial training requires both networks and their objectives to be tuned.
 A natural-sounding output does not by itself establish that the original

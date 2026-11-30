@@ -6,7 +6,12 @@ time scales. Small detail coefficients are reduced because they may be
 caused by noise, while larger coefficients are kept. Soft thresholding
 shrinks each coefficient towards zero by a threshold $\lambda$:
 \begin{equation}
- \hat{c}=\operatorname{sign}(c)\max(|c|-\lambda,0).
+ \hat{c}=
+ \begin{cases}
+  c-\lambda, & c>\lambda,\\
+  0, & |c|\le\lambda,\\
+  c+\lambda, & c<-\lambda.
+ \end{cases}
 \end{equation}
 The inverse wavelet transform then reconstructs the signal. The choice of
 threshold determines how much speech
@@ -15,9 +20,3 @@ speech components can also have small coefficients and be removed.
 Soft thresholding is a general denoising approach described by
 \citet{donoho1995}. Its effectiveness for speech depends on the noise and on
 the chosen wavelet and threshold.
-
-The implementation tested in this work uses a four-level Daubechies~4
-transform. It estimates the noise level separately for each detail band
-from the first 200~ms of the recording and applies soft thresholding.
-This assumes that the initial segment is representative of the noise. Speech
-in that segment or changes in noise can make the estimate less reliable.
