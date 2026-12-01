@@ -27,11 +27,13 @@ import soundfile as sf
 import torch
 from pesq import pesq
 from pystoi import stoi
+from torchmetrics.functional.audio import scale_invariant_signal_distortion_ratio as si_sdr
+from torchmetrics.functional.audio import signal_noise_ratio as snr
 
 import data
-from models import STFT, build_net, count_params, enhance
-from utils import (MODELS, ROOT, SNR_LEVELS, SR, add_common_args, get_logger, latex_table, load_splits, model_dir,
-                   plot_model_curves, remove_dir, si_sdr_np, snr_np)
+from models import build_net
+from utils import (ALL_MODELS, ROOT, SNR_LEVELS, SR, STFT, add_common_args, count_params, enhance, get_logger,
+                   latest_experiment, latex_table, load_splits, model_name, plot_model_curves, remove_dir)
 
 sys.path.insert(0, str(ROOT.parent))
 METRICS = ["snr_db", "si_sdr", "si_sdr_imp", "pesq", "stoi", "estoi", "dnsmos_sig", "dnsmos_bak", "dnsmos_ovrl"]
@@ -84,10 +86,11 @@ def score_file(item):
     """All metrics for one file (runs in a worker process). item = (name, clean, noisy, est)."""
     name, clean, noisy, est = item
     est = np.clip(est, -1, 1).astype(np.float32)
-    snr_in = snr_np(clean, noisy)
+    clean_t, noisy_t, est_t = (torch.from_numpy(x) for x in (clean, noisy, est))
+    snr_in = snr(noisy_t, clean_t).item()
     row = dict(file=name, input_snr_db=snr_in, input_snr_level=min(SNR_LEVELS, key=lambda l: abs(l - snr_in)),
-               snr_db=snr_np(clean, est), si_sdr=si_sdr_np(clean, est))
-    row["si_sdr_imp"] = row["si_sdr"] - si_sdr_np(clean, noisy)
+               snr_db=snr(est_t, clean_t).item(), si_sdr=si_sdr(est_t, clean_t).item())
+    row["si_sdr_imp"] = row["si_sdr"] - si_sdr(noisy_t, clean_t).item()
     for key, fn in (("pesq", lambda: pesq(SR, clean, est, "wb")),
                     ("stoi", lambda: stoi(clean, est, SR, extended=False)),
                     ("estoi", lambda: stoi(clean, est, SR, extended=True))):
@@ -178,7 +181,10 @@ def evaluate_system(label, edir, enhancer, cache, names, args, extra, force=Fals
     (edir / "examples").mkdir(exist_ok=True)
     for n in load_splits()["example_files"]:
         i = names.index(n)
-        for kind, sig in (("noisy", items[i][2]), ("clean", items[i][1]), ("denoised", np.clip(ests[i], -1, 1))):
+        kinds = [("noisy", items[i][2]), ("clean", items[i][1])]
+        if label != "noisy":  # the noisy input is not denoised
+            kinds.append(("denoised", np.clip(ests[i], -1, 1)))
+        for kind, sig in kinds:
             sf.write(edir / "examples" / f"{n[:-4]}_{kind}.wav", sig, SR, subtype="PCM_16")
     (edir / "EVAL_DONE").write_text(time.strftime("%Y-%m-%d %H:%M:%S"))
     log.info(f"[{label}] done: " + ", ".join(f"{m}={df[m].mean():.3f}" for m in METRICS))
@@ -213,12 +219,17 @@ def summarize_model(mdir):
 
 
 def eval_neural(args, test_cache, names):
-    mdir = model_dir(args.out_dir, args.model, args.tag)
+    base = model_name(args.model, args.tag)
+    mdir = Path(args.out_dir) / args.run if args.run else latest_experiment(args.out_dir, base)
+    if mdir is None or not mdir.is_dir():
+        print(f"No finished runs for {base} - train first: python train.py --model {args.model}")
+        return
+    print(f"experiment folder: {mdir}")
     seeds = args.seeds
     if seeds is None:
         seeds = sorted(int(p.name[4:]) for p in mdir.glob("seed*") if (p / "DONE").exists())
     if not seeds:
-        print(f"No finished runs for {mdir.name} - train first: python train.py --model {args.model}")
+        print(f"No finished seeds in {mdir.name} - train first: python train.py --model {args.model}")
         return
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     for seed in seeds:
@@ -242,8 +253,9 @@ def eval_neural(args, test_cache, names):
 
 def main():
     p = add_common_args(argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter))
-    p.add_argument("--model", choices=(*MODELS, "baselines"), required=True)
+    p.add_argument("--model", choices=(*ALL_MODELS, "baselines"), required=True)
     p.add_argument("--seeds", type=int, nargs="+", default=None, help="default: every finished seed")
+    p.add_argument("--run", default=None, help="experiment folder name in runs/ (default: newest finished one)")
     p.add_argument("--metric_workers", type=int, default=8, help="CPU processes for PESQ/STOI/DNSMOS")
     args = p.parse_args()
     splits = load_splits()

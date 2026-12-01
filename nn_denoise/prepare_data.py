@@ -12,22 +12,11 @@ from collections import Counter
 from pathlib import Path
 
 import numpy as np
-import soundfile as sf
-import torch
-import torchaudio.functional as AF
 
-from utils import ROOT, SR, add_common_args
+from utils import ROOT, SR, add_common_args, read_16k
 
 RAW_DIRS = {"train": "trainset_56spk", "test": "testset"}
 N_VAL_FRACTION = 10  # hold out the last 1/10 of the sorted training speakers (same rule as the earlier experiments)
-
-
-def read_16k(path):
-    x, sr = sf.read(path, dtype="float32", always_2d=True)
-    x = torch.from_numpy(x.mean(1))
-    if sr != SR:
-        x = AF.resample(x, sr, SR)
-    return (x.clamp(-1, 1) * 32767).round().short().numpy()
 
 
 def pair_names(data_dir, raw):
@@ -84,7 +73,7 @@ def make_splits(cache_dir):
         train_speakers=[s for s in speakers if s not in val_spk], val_speakers=val_spk, test_speakers=test_spk,
         # fixed files for spectrogram plots / WAV examples / PESQ subset
         plot_files=[test[i] for i in (0, len(test) // 3, 2 * len(test) // 3)],
-        example_files=[test[i] for i in np.linspace(0, len(test) - 1, 5).astype(int)],
+        example_files=sorted(test[i] for i in np.random.default_rng(0).choice(len(test), 10, replace=False)),
         val_pesq_files=[val[i] for i in np.linspace(0, len(val) - 1, 50).astype(int)],
     )
 

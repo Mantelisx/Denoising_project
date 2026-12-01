@@ -16,7 +16,7 @@ import numpy as np
 import pandas as pd
 from scipy.stats import wilcoxon
 
-from utils import DPI, MODELS, ROOT, SNR_LEVELS, latex_table
+from utils import ALL_MODELS, DPI, ROOT, SNR_LEVELS, latest_experiment, latex_table, load_splits
 
 TABLE_COLS = [("si_sdr_imp", "SI-SDR impr. (dB)", 2), ("pesq", "PESQ", 3), ("stoi", "STOI", 3),
               ("estoi", "ESTOI", 3), ("dnsmos_sig", "DNSMOS SIG", 2), ("dnsmos_bak", "DNSMOS BAK", 2),
@@ -25,12 +25,18 @@ SIG_METRICS = ["pesq", "si_sdr", "stoi", "estoi", "dnsmos_ovrl"]
 
 
 def load_systems(out_dir, models):
-    """name -> dict(summaries=[DataFrame per seed], files=[per-file DataFrame per seed], logs=[...])"""
+    """name -> dict(summaries=[DataFrame per seed], files=[per-file DataFrame per seed], logs=[...]).
+    A model name (cnn, cnn_tag, or a full dated folder name) means its newest evaluated experiment folder."""
     runs = Path(out_dir)
     found = {}
     for name in ["noisy", "wiener", *models]:
-        base = runs / "baselines" / name if name in ("noisy", "wiener") else runs / name
-        dirs = [base] if name in ("noisy", "wiener") else sorted(base.glob("seed*"))
+        if name in ("noisy", "wiener"):
+            dirs = [runs / "baselines" / name]
+        else:
+            experiment = latest_experiment(runs, name, "eval/EVAL_DONE")
+            dirs = sorted(experiment.glob("seed*")) if experiment else []
+            if experiment:
+                print(f"{name}: using {experiment.name}")
         dirs = [d for d in dirs if (d / "eval" / "EVAL_DONE").exists()]
         if not dirs:
             print(f"WARNING: no finished evaluation for '{name}', skipping")
@@ -216,7 +222,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     p.add_argument("--out_dir", default=str(ROOT / "runs"))
     p.add_argument("--results_dir", default=str(ROOT / "results"))
-    p.add_argument("--models", nargs="+", default=list(MODELS), help="run folder names, e.g. cnn rnn gan cnn_wide")
+    p.add_argument("--models", nargs="+", default=list(ALL_MODELS), help="run folder names, e.g. cnn rnn rnn_v2 gan cnn_wide")
     args = p.parse_args()
     systems = load_systems(args.out_dir, args.models)
     if not systems:
@@ -234,6 +240,11 @@ def main():
     plot_bars(res, pdir)
     plot_box(files, pdir)
     plot_by_snr(files, pdir)
+    from spectrograms import show_spectrograms  # same 10 example files for every system
+    for example in load_splits()["example_files"]:
+        name = example.replace(".wav", "")
+        plt.close(show_spectrograms(name, [m for m in systems if m != "noisy"], rdir / "spectrograms" / f"{name}.png",
+                                    runs=Path(args.out_dir)))
     print(f"Compared {list(systems)} -> {rdir}")
     print((rdir / "results.md").read_text(encoding="utf-8"))
 

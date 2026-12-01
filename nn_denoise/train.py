@@ -2,7 +2,8 @@
 
   python train.py --model cnn                 # seed 0 (default)
   python train.py --model cnn --seeds 0 1 2
-Finished runs (DONE) are skipped, interrupted runs resume from last.pt.
+Finished runs (DONE) are skipped, interrupted runs resume from last.pt. Same settings -> same dated folder
+runs/<model>_<date>/ (new seeds are added to it); different settings or --force -> a new dated folder.
 """
 import argparse
 import json
@@ -13,12 +14,13 @@ import pandas as pd
 import torch
 import torch.nn.functional as F
 from pesq import pesq
+from torchmetrics.functional.audio import scale_invariant_signal_distortion_ratio as si_sdr
 
 import data
-from models import STFT, Discriminator, build_net, compress, count_params, enhance, spectral_loss
-from utils import (MODELS, SR, add_common_args, add_train_args, check_config, get_logger, load_splits,
-                   make_config, model_dir, plot_model_curves, plot_run_curves, plot_spectrograms, remove_dir,
-                   run_dir, set_seed, si_sdr_torch, write_env)
+from models import Discriminator, build_net
+from utils import (ALL_MODELS, SR, STFT, add_common_args, add_train_args, compress, count_params, enhance,
+                   experiment_for_training, get_logger, load_splits, make_config, plot_model_curves, plot_run_curves,
+                   plot_spectrograms, set_seed, spectral_loss, write_env)
 
 GRAD_CLIP = 5.0
 LOG_COLS = ["epoch", "train_loss", "val_loss", "val_sisdr_improvement", "val_pesq", "lr", "epoch_time_s"]
@@ -27,14 +29,13 @@ LOG_COLS = ["epoch", "train_loss", "val_loss", "val_sisdr_improvement", "val_pes
 @torch.no_grad()
 def validate(net, stft, loader, pesq_names, device):
     net.eval()
-    torch.backends.cudnn.benchmark = False  # every file has a different length: autotuning would re-run each time
     loss, imp, pesq_scores, n = 0.0, 0.0, [], 0
     for noisy, clean, name in loader:
         noisy, clean = noisy.to(device), clean.to(device)
         l1, mask, Y = spectral_loss(net, stft, noisy, clean)
         loss += l1.item()
         est = stft.inverse(mask * Y, noisy.shape[-1])
-        imp += (si_sdr_torch(clean, est) - si_sdr_torch(clean, noisy)).item()
+        imp += (si_sdr(est, clean) - si_sdr(noisy, clean)).item()
         if name[0] in pesq_names:
             try:
                 pesq_scores.append(pesq(SR, clean[0].cpu().numpy(), est[0].clamp(-1, 1).cpu().numpy(), "wb"))
@@ -42,7 +43,6 @@ def validate(net, stft, loader, pesq_names, device):
                 pass
         n += 1
     net.train()
-    torch.backends.cudnn.benchmark = True
     return loss / n, imp / n, float(np.mean(pesq_scores)) if pesq_scores else float("nan")
 
 
@@ -109,13 +109,9 @@ def make_spectrogram_plot(rdir, cfg, net, stft, test_cache, plot_files, device):
     plot_spectrograms(rdir / "plots" / "spectrograms.png", rows)
 
 
-def train_one(args, seed, splits):
+def train_one(args, seed, splits, exp_dir):
     cfg = make_config(args, seed)
-    rdir = run_dir(args.out_dir, args.model, args.tag, seed)
-    if args.force and rdir.exists():
-        print(f"--force: deleting {rdir}")
-        remove_dir(rdir)
-    check_config(rdir, cfg)
+    rdir = exp_dir / f"seed{seed}"
     if (rdir / "DONE").exists():
         print(f"[{args.model} seed {seed}] already finished, skipping ({rdir})")
         return
@@ -126,7 +122,6 @@ def train_one(args, seed, splits):
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     set_seed(seed)
-    torch.backends.cudnn.benchmark = True
     stft = STFT(cfg["n_fft"], cfg["hop"]).to(device)
     net = build_net(cfg).to(device)
     is_gan = cfg["model"] == "gan"
@@ -191,7 +186,7 @@ def train_one(args, seed, splits):
 
     plot_run_curves(rdir)
     make_spectrogram_plot(rdir, cfg, net, stft, data.Cache(args.cache_dir, "test"), splits["plot_files"], device)
-    plot_model_curves(model_dir(args.out_dir, args.model, args.tag))
+    plot_model_curves(exp_dir)
     (rdir / "DONE").write_text(time.strftime("%Y-%m-%d %H:%M:%S"))
     log.info(f"finished {rdir} | best checkpoint: epoch {torch.load(rdir / 'best.pt', map_location='cpu')['epoch']} "
              f"(highest val SI-SDR improvement), evaluation will use best.pt, not last.pt")
@@ -199,11 +194,13 @@ def train_one(args, seed, splits):
 
 def main():
     p = add_common_args(argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter))
-    p.add_argument("--model", choices=MODELS, required=True)
+    p.add_argument("--model", choices=ALL_MODELS, required=True)
     args = add_train_args(p).parse_args()
     splits = load_splits()
+    exp_dir = experiment_for_training(args.out_dir, args.model, args.tag, make_config(args, args.seeds[0]), args.force)
+    print(f"run folder: {exp_dir}")
     for seed in args.seeds:
-        train_one(args, seed, splits)
+        train_one(args, seed, splits, exp_dir)
 
 
 if __name__ == "__main__":

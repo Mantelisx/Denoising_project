@@ -1,11 +1,14 @@
 """Shared helpers: paths, run folders, config guard, logging, metrics, plots."""
 import json
 import logging
+import os
 import platform
 import random
+import re
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import matplotlib
@@ -14,13 +17,78 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+import soundfile as sf
 import torch
+import torchaudio.functional as AF
 
 ROOT = Path(__file__).resolve().parent
 SR = 16000
-MODELS = ("cnn", "unet", "rnn", "gan")
+MODELS = ("cnn", "unet", "rnn", "gan")          # default set of run_all.py
+ALL_MODELS = (*MODELS, "rnn_v2", "rnn_2d")              # every model that can be trained / evaluated
 SNR_LEVELS = (2.5, 7.5, 12.5, 17.5)
 DPI = 150
+EPS = 1e-8
+COMPRESS = 0.3
+
+
+# ------------------------------------------------- audio and spectrogram helpers
+def read_16k(path):
+    """Read a WAV file as mono int16 at 16 kHz (resampled from 48 kHz)."""
+    x, sr = sf.read(path, dtype="float32", always_2d=True)
+    x = torch.from_numpy(x.mean(1))
+    if sr != SR:
+        x = AF.resample(x, sr, SR)
+    return (x.clamp(-1, 1) * 32767).round().short().numpy()
+
+
+class STFT(torch.nn.Module):
+    """float32 STFT / iSTFT with a Hann window. Wave (B, L) <-> complex spectrum (B, F, T)."""
+
+    def __init__(self, n_fft=512, hop=128):
+        super().__init__()
+        self.n_fft, self.hop = n_fft, hop
+        self.register_buffer("window", torch.hann_window(n_fft), persistent=False)
+
+    def forward(self, wav):
+        return torch.stft(wav.float(), self.n_fft, self.hop, window=self.window, return_complex=True)
+
+    def inverse(self, spec, length):
+        return torch.istft(spec, self.n_fft, self.hop, window=self.window, length=length)
+
+
+def compress(spec):
+    """|spec| ** 0.3 (compressed magnitude). The small EPS keeps the gradient finite at 0."""
+    power = spec.real ** 2 + spec.imag ** 2 if spec.is_complex() else spec ** 2
+    return (power + EPS) ** (COMPRESS / 2)
+
+
+def count_params(model):
+    return sum(p.numel() for p in model.parameters())
+
+
+def estimate_mask(net, noisy_spec):
+    """Mask (B, F, T) between 0 and 1 for the complex noisy spectrum. Only the network runs in bf16."""
+    x = compress(noisy_spec).unsqueeze(1)
+    with torch.autocast("cuda", dtype=torch.bfloat16, enabled=noisy_spec.is_cuda):
+        mask = net(x)
+    return mask.float().squeeze(1)
+
+
+def spectral_loss(net, stft, noisy, clean):
+    """Base loss of all models: L1 between the compressed magnitudes of (mask * noisy) and clean.
+    Returns (loss, mask, noisy spectrum)."""
+    noisy_spec = stft(noisy)
+    mask = estimate_mask(net, noisy_spec)
+    loss = (compress(mask * noisy_spec) - compress(stft(clean))).abs().mean()
+    return loss, mask, noisy_spec
+
+
+@torch.no_grad()
+def enhance(net, stft, noisy):
+    """Noisy wave (B, L) -> (denoised wave of the same length, mask). The noisy phase is reused."""
+    noisy_spec = stft(noisy)
+    mask = estimate_mask(net, noisy_spec)
+    return stft.inverse(mask * noisy_spec, noisy.shape[-1]), mask
 
 
 # ---------------------------------------------------------------- arguments
@@ -28,8 +96,10 @@ def add_common_args(p):
     p.add_argument("--data_dir", default=str(ROOT.parent / "sound_data"), help="raw 48 kHz Valentini folder")
     p.add_argument("--cache_dir", default=str(ROOT / "cache_16k"), help="packed 16 kHz cache (auto-built)")
     p.add_argument("--out_dir", default=str(ROOT / "runs"))
-    p.add_argument("--tag", default="", help="optional experiment name -> runs/<model>_<tag>/")
-    p.add_argument("--force", action="store_true", help="delete and rerun only the selected model/seeds")
+    p.add_argument("--tag", default="", help="optional experiment name -> runs/<model>_<tag>_<date>/")
+    p.add_argument("--force", action="store_true",
+                   help="train: start a new dated run even if an identical finished one exists (nothing is deleted). "
+                        "evaluate: evaluate again")
     return p
 
 
@@ -38,10 +108,11 @@ def add_train_args(p):
     p.add_argument("--epochs", type=int, default=50)
     p.add_argument("--batch_size", type=int, default=16)
     p.add_argument("--lr", type=float, default=None, help="default 1e-3 (cnn, rnn), 2e-4 (gan)")
-    p.add_argument("--channels", type=int, default=112, help="CNN / GAN generator channels")
-    p.add_argument("--dilations", type=int, nargs="+", default=[1, 2, 4, 8, 16, 32])
-    p.add_argument("--unet_channels", type=int, default=16, help="U-Net first-level channels (doubles per level)")
+    p.add_argument("--channels", type=int, default=128, help="CNN / GAN generator channels")
+    p.add_argument("--unet_channels", type=int, default=32, help="U-Net first-level channels (doubles per level)")
     p.add_argument("--rnn_hidden", type=int, default=208)
+    p.add_argument("--lstm_hidden", type=int, default=180, help="rnn_v2 (LSTM) hidden size")
+    p.add_argument("--rnn2d_hidden", type=int, default=96, help="rnn_2d (time + frequency LSTM) hidden size")
     p.add_argument("--crop_seconds", type=float, default=1.0, help="1 s keeps an epoch under ~3 min on an 8 GB laptop GPU")
     p.add_argument("--n_fft", type=int, default=512)
     p.add_argument("--hop", type=int, default=128)
@@ -52,16 +123,20 @@ def add_train_args(p):
 
 
 def make_config(args, seed):
-    """Only the settings that affect the result of this model (used for the mismatch guard)."""
+    """Only the settings that affect the result of this model (a different config means a new dated run folder)."""
     lr = args.lr if args.lr is not None else (2e-4 if args.model == "gan" else 1e-3)
     cfg = dict(model=args.model, seed=seed, tag=args.tag, epochs=args.epochs, batch_size=args.batch_size,
                lr=lr, crop_seconds=args.crop_seconds, n_fft=args.n_fft, hop=args.hop)
     if args.model in ("cnn", "gan"):
-        cfg.update(channels=args.channels, dilations=list(args.dilations))
+        cfg.update(channels=args.channels)
     if args.model == "unet":
         cfg.update(unet_channels=args.unet_channels)
     if args.model == "rnn":
         cfg.update(rnn_hidden=args.rnn_hidden)
+    if args.model == "rnn_v2":
+        cfg.update(lstm_hidden=args.lstm_hidden)
+    if args.model == "rnn_2d":
+        cfg.update(rnn2d_hidden=args.rnn2d_hidden)
     if args.model == "gan":
         cfg.update(l1_weight=args.l1_weight, pretrain_epochs=args.pretrain_epochs)
     return cfg
@@ -71,33 +146,56 @@ def model_name(model, tag=""):
     return f"{model}_{tag}" if tag else model
 
 
-def model_dir(out_dir, model, tag=""):
-    return Path(out_dir) / model_name(model, tag)
+# Every training experiment is a folder runs/<model>[_<tag>]_<YYYY_MM_DD_HH_MM>/ holding seed0, seed1, ...
+# (an older undated folder runs/<model>[_<tag>] is still recognised). Nothing is ever overwritten.
+STAMP = re.compile(r"_\d{4}_\d{2}_\d{2}_\d{2}_\d{2}")
 
 
-def run_dir(out_dir, model, tag, seed):
-    return model_dir(out_dir, model, tag) / f"seed{seed}"
+def experiment_dirs(out_dir, base):
+    """All experiment folders of `base` (= model or model_tag), oldest first."""
+    folders = [p for p in Path(out_dir).iterdir() if p.is_dir() and (p.name == base or (
+        p.name.startswith(base) and STAMP.fullmatch(p.name[len(base):])))] if Path(out_dir).is_dir() else []
+    return sorted(folders, key=lambda p: p.name)
 
 
-def check_config(rdir, cfg):
-    """Stop with a clear message if an existing run was made with different settings."""
-    path = rdir / "config.json"
-    if not path.exists():
-        return
-    old = json.loads(path.read_text())
-    diff = {k: (old.get(k), cfg.get(k)) for k in set(old) | set(cfg) if old.get(k) != cfg.get(k)}
-    if diff:
-        lines = "\n".join(f"  {k}: existing={a!r} new={b!r}" for k, (a, b) in sorted(diff.items()))
-        sys.exit(f"ERROR: {rdir} was created with different settings:\n{lines}\n"
-                 f"Use --tag <name> for a new experiment, or --force to overwrite this run.")
+def latest_experiment(out_dir, base, marker="DONE"):
+    """Newest experiment of `base` that has at least one seed with the marker file (DONE or eval/EVAL_DONE)."""
+    for d in reversed(experiment_dirs(out_dir, base)):
+        if any(d.glob(f"seed*/{marker}")):
+            return d
+    return None
+
+
+def experiment_for_training(out_dir, model, tag, cfg, force=False):
+    """Reuse the newest experiment with the same settings (-> skip finished seeds, resume unfinished ones),
+    otherwise a new dated folder. --force always gives a new dated folder."""
+    base = model_name(model, tag)
+    if not force:
+        wanted = {k: v for k, v in cfg.items() if k != "seed"}
+        for d in reversed(experiment_dirs(out_dir, base)):
+            for config_file in sorted(d.glob("seed*/config.json")):
+                old = json.loads(config_file.read_text())
+                if {k: v for k, v in old.items() if k != "seed"} == wanted:
+                    return d
+    now = time.time()
+    while True:  # one folder per minute: a second new run within the same minute gets the next free minute
+        new = Path(out_dir) / f"{base}_{time.strftime('%Y_%m_%d_%H_%M', time.localtime(now))}"
+        if not new.exists():
+            return new
+        now += 60
 
 
 # ------------------------------------------------------------------ general
 def set_seed(seed):
+    """Make a run with the same seed repeatable: seeds everything and forces deterministic GPU algorithms."""
+    os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")  # needed for deterministic matrix multiplications
     random.seed(seed)
     np.random.seed(seed)
     torch.manual_seed(seed)
     torch.cuda.manual_seed_all(seed)
+    torch.backends.cudnn.benchmark = False        # no automatic (run-dependent) choice of the fastest algorithm
+    torch.backends.cudnn.deterministic = True
+    torch.use_deterministic_algorithms(True, warn_only=True)
 
 
 def get_logger(path, name):
@@ -133,23 +231,6 @@ def load_splits():
     if not path.exists():
         sys.exit("splits.json not found - run: python prepare_data.py")
     return json.loads(path.read_text())
-
-
-# ------------------------------------------------------------------ metrics
-def si_sdr_torch(ref, est, eps=1e-8):
-    """SI-SDR in dB for (..., L) tensors."""
-    ref = ref - ref.mean(-1, keepdim=True)
-    est = est - est.mean(-1, keepdim=True)
-    proj = (est * ref).sum(-1, keepdim=True) * ref / (ref.pow(2).sum(-1, keepdim=True) + eps)
-    return 10 * torch.log10(proj.pow(2).sum(-1) / ((est - proj).pow(2).sum(-1) + eps) + eps)
-
-
-def si_sdr_np(ref, est, eps=1e-8):
-    return float(si_sdr_torch(torch.from_numpy(ref).double(), torch.from_numpy(est).double(), eps))
-
-
-def snr_np(ref, est, eps=1e-12):
-    return float(10 * np.log10((np.sum(ref ** 2) + eps) / (np.sum((ref - est) ** 2) + eps)))
 
 
 # -------------------------------------------------------------------- tables

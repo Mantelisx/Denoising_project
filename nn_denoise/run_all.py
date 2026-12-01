@@ -10,7 +10,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from utils import MODELS, ROOT
+from utils import ALL_MODELS, MODELS, ROOT
 
 
 def run(cmd):
@@ -21,7 +21,7 @@ def run(cmd):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
-    p.add_argument("--models", nargs="+", choices=MODELS, default=list(MODELS))
+    p.add_argument("--models", nargs="+", choices=ALL_MODELS, default=list(MODELS), help="default: cnn unet rnn gan")
     p.add_argument("--seeds", type=int, nargs="+", default=[0])
     p.add_argument("--tag", default="")
     p.add_argument("--out_dir", default=None)

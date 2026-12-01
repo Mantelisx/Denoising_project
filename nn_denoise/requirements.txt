@@ -7,6 +7,7 @@ matplotlib
 soundfile
 pesq
 pystoi
+torchmetrics
 librosa
 onnxruntime
 requests
