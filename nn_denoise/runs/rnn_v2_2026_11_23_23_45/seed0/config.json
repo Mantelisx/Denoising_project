@@ -1,0 +1,12 @@
+{
+ "model": "rnn_v2",
+ "seed": 0,
+ "tag": "",
+ "epochs": 50,
+ "batch_size": 16,
+ "lr": 0.001,
+ "crop_seconds": 1.0,
+ "n_fft": 512,
+ "hop": 128,
+ "lstm_hidden": 180
+}

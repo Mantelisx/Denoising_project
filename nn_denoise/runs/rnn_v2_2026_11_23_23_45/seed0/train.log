@@ -1,0 +1,105 @@
+23:45:31 | run C:\Users\manta\Desktop\VU\Magistras\Denoising_project\nn_denoise\runs\rnn_v2_2026_11_23_23_45\seed0 | config {"model": "rnn_v2", "seed": 0, "tag": "", "epochs": 50, "batch_size": 16, "lr": 0.001, "crop_seconds": 1.0, "n_fft": 512, "hop": 128, "lstm_hidden": 180}
+23:45:31 | params: network=614,237
+23:45:31 | train: 21225 files (53 speakers) | validation: 1850 files, speakers ['p361', 'p363', 'p364', 'p374', 'p376'] | test (not used here): 824 files, speakers ['p232', 'p257']
+23:45:31 | data handling: TRAIN = random 1.0 s crop (16000 samples, 126 STFT frames) per file per epoch, cut at the same random position from noisy and clean, new position every epoch, shorter files zero-padded | VALIDATION and TEST = whole files, batch size 1, no cropping
+23:46:02 |   epoch 1 step 1000/1326 l1=0.0954 g=0.0954 d=0.0000
+23:46:36 | epoch 1/50 train_l1=0.0924 val_l1=0.0783 val_sisdr_imp=4.49 dB val_pesq=1.907 time=65s *best
+23:47:04 |   epoch 2 step 1000/1326 l1=0.0808 g=0.0808 d=0.0000
+23:47:38 | epoch 2/50 train_l1=0.0802 val_l1=0.0757 val_sisdr_imp=5.42 dB val_pesq=1.991 time=62s *best
+23:48:06 |   epoch 3 step 1000/1326 l1=0.0774 g=0.0774 d=0.0000
+23:48:40 | epoch 3/50 train_l1=0.0770 val_l1=0.0741 val_sisdr_imp=5.63 dB val_pesq=1.981 time=62s *best
+23:49:08 |   epoch 4 step 1000/1326 l1=0.0756 g=0.0756 d=0.0000
+23:49:41 | epoch 4/50 train_l1=0.0755 val_l1=0.0703 val_sisdr_imp=5.66 dB val_pesq=2.023 time=61s *best
+23:50:14 |   epoch 5 step 1000/1326 l1=0.0745 g=0.0745 d=0.0000
+23:51:11 | epoch 5/50 train_l1=0.0743 val_l1=0.0696 val_sisdr_imp=5.88 dB val_pesq=2.048 time=90s *best
+23:51:53 |   epoch 6 step 1000/1326 l1=0.0761 g=0.0761 d=0.0000
+23:52:47 | epoch 6/50 train_l1=0.0754 val_l1=0.0702 val_sisdr_imp=5.86 dB val_pesq=2.050 time=96s
+23:53:30 |   epoch 7 step 1000/1326 l1=0.0729 g=0.0729 d=0.0000
+23:54:24 | epoch 7/50 train_l1=0.0728 val_l1=0.0689 val_sisdr_imp=5.82 dB val_pesq=2.098 time=97s
+23:55:04 |   epoch 8 step 1000/1326 l1=0.0720 g=0.0720 d=0.0000
+23:55:55 | epoch 8/50 train_l1=0.0719 val_l1=0.0671 val_sisdr_imp=5.99 dB val_pesq=2.131 time=91s *best
+23:56:38 |   epoch 9 step 1000/1326 l1=0.0712 g=0.0712 d=0.0000
+23:57:27 | epoch 9/50 train_l1=0.0711 val_l1=0.0673 val_sisdr_imp=6.03 dB val_pesq=2.149 time=91s *best
+23:58:12 |   epoch 10 step 1000/1326 l1=0.0703 g=0.0703 d=0.0000
+23:59:01 | epoch 10/50 train_l1=0.0706 val_l1=0.0677 val_sisdr_imp=6.01 dB val_pesq=2.132 time=95s
+23:59:41 |   epoch 11 step 1000/1326 l1=0.0700 g=0.0700 d=0.0000
+00:00:29 | epoch 11/50 train_l1=0.0701 val_l1=0.0654 val_sisdr_imp=6.13 dB val_pesq=2.194 time=88s *best
+00:01:10 |   epoch 12 step 1000/1326 l1=0.0700 g=0.0700 d=0.0000
+00:01:58 | epoch 12/50 train_l1=0.0698 val_l1=0.0689 val_sisdr_imp=5.95 dB val_pesq=2.089 time=89s
+00:02:38 |   epoch 13 step 1000/1326 l1=0.0693 g=0.0693 d=0.0000
+00:03:29 | epoch 13/50 train_l1=0.0692 val_l1=0.0648 val_sisdr_imp=6.10 dB val_pesq=2.186 time=91s
+00:04:09 |   epoch 14 step 1000/1326 l1=0.0688 g=0.0688 d=0.0000
+00:04:57 | epoch 14/50 train_l1=0.0689 val_l1=0.0654 val_sisdr_imp=6.25 dB val_pesq=2.166 time=87s *best
+00:05:36 |   epoch 15 step 1000/1326 l1=0.0683 g=0.0683 d=0.0000
+00:06:24 | epoch 15/50 train_l1=0.0683 val_l1=0.0644 val_sisdr_imp=6.34 dB val_pesq=2.220 time=87s *best
+00:07:04 |   epoch 16 step 1000/1326 l1=0.0679 g=0.0679 d=0.0000
+00:07:53 | epoch 16/50 train_l1=0.0682 val_l1=0.0652 val_sisdr_imp=6.28 dB val_pesq=2.147 time=89s
+00:08:32 |   epoch 17 step 1000/1326 l1=0.0677 g=0.0677 d=0.0000
+00:09:21 | epoch 17/50 train_l1=0.0680 val_l1=0.0658 val_sisdr_imp=6.24 dB val_pesq=2.177 time=88s
+00:10:01 |   epoch 18 step 1000/1326 l1=0.0676 g=0.0676 d=0.0000
+00:10:49 | epoch 18/50 train_l1=0.0676 val_l1=0.0645 val_sisdr_imp=6.47 dB val_pesq=2.250 time=88s *best
+00:11:29 |   epoch 19 step 1000/1326 l1=0.0674 g=0.0674 d=0.0000
+00:12:17 | epoch 19/50 train_l1=0.0672 val_l1=0.0642 val_sisdr_imp=6.48 dB val_pesq=2.225 time=88s *best
+00:13:01 |   epoch 20 step 1000/1326 l1=0.0671 g=0.0671 d=0.0000
+00:13:51 | epoch 20/50 train_l1=0.0671 val_l1=0.0656 val_sisdr_imp=6.04 dB val_pesq=2.217 time=94s
+00:14:31 |   epoch 21 step 1000/1326 l1=0.0672 g=0.0672 d=0.0000
+00:15:20 | epoch 21/50 train_l1=0.0670 val_l1=0.0630 val_sisdr_imp=6.45 dB val_pesq=2.213 time=89s
+00:16:00 |   epoch 22 step 1000/1326 l1=0.0665 g=0.0665 d=0.0000
+00:16:50 | epoch 22/50 train_l1=0.0666 val_l1=0.0636 val_sisdr_imp=6.36 dB val_pesq=2.265 time=89s
+00:17:29 |   epoch 23 step 1000/1326 l1=0.0663 g=0.0663 d=0.0000
+00:18:18 | epoch 23/50 train_l1=0.0665 val_l1=0.0627 val_sisdr_imp=6.35 dB val_pesq=2.230 time=89s
+00:18:59 |   epoch 24 step 1000/1326 l1=0.0668 g=0.0668 d=0.0000
+00:19:49 | epoch 24/50 train_l1=0.0667 val_l1=0.0643 val_sisdr_imp=6.42 dB val_pesq=2.193 time=90s
+00:20:28 |   epoch 25 step 1000/1326 l1=0.0658 g=0.0658 d=0.0000
+00:21:17 | epoch 25/50 train_l1=0.0659 val_l1=0.0632 val_sisdr_imp=6.53 dB val_pesq=2.225 time=89s *best
+00:21:58 |   epoch 26 step 1000/1326 l1=0.0658 g=0.0658 d=0.0000
+00:22:48 | epoch 26/50 train_l1=0.0658 val_l1=0.0630 val_sisdr_imp=6.46 dB val_pesq=2.262 time=90s
+00:23:28 |   epoch 27 step 1000/1326 l1=0.0663 g=0.0663 d=0.0000
+00:24:17 | epoch 27/50 train_l1=0.0662 val_l1=0.0632 val_sisdr_imp=6.58 dB val_pesq=2.236 time=89s *best
+00:24:57 |   epoch 28 step 1000/1326 l1=0.0655 g=0.0655 d=0.0000
+00:25:45 | epoch 28/50 train_l1=0.0654 val_l1=0.0625 val_sisdr_imp=6.44 dB val_pesq=2.254 time=89s
+00:26:25 |   epoch 29 step 1000/1326 l1=0.0655 g=0.0655 d=0.0000
+00:27:15 | epoch 29/50 train_l1=0.0653 val_l1=0.0653 val_sisdr_imp=6.35 dB val_pesq=2.247 time=89s
+00:27:55 |   epoch 30 step 1000/1326 l1=0.0654 g=0.0654 d=0.0000
+00:28:47 | epoch 30/50 train_l1=0.0654 val_l1=0.0624 val_sisdr_imp=6.44 dB val_pesq=2.280 time=92s
+00:29:26 |   epoch 31 step 1000/1326 l1=0.0650 g=0.0650 d=0.0000
+00:30:15 | epoch 31/50 train_l1=0.0651 val_l1=0.0630 val_sisdr_imp=6.56 dB val_pesq=2.274 time=88s
+00:30:55 |   epoch 32 step 1000/1326 l1=0.0656 g=0.0656 d=0.0000
+00:31:44 | epoch 32/50 train_l1=0.0655 val_l1=0.0628 val_sisdr_imp=6.43 dB val_pesq=2.244 time=89s
+00:32:24 |   epoch 33 step 1000/1326 l1=0.0650 g=0.0650 d=0.0000
+00:33:13 | epoch 33/50 train_l1=0.0650 val_l1=0.0624 val_sisdr_imp=6.43 dB val_pesq=2.277 time=89s
+00:33:53 |   epoch 34 step 1000/1326 l1=0.0651 g=0.0651 d=0.0000
+00:34:42 | epoch 34/50 train_l1=0.0651 val_l1=0.0652 val_sisdr_imp=6.39 dB val_pesq=2.203 time=89s
+00:35:22 |   epoch 35 step 1000/1326 l1=0.0645 g=0.0645 d=0.0000
+00:36:10 | epoch 35/50 train_l1=0.0647 val_l1=0.0618 val_sisdr_imp=6.46 dB val_pesq=2.271 time=88s
+00:36:51 |   epoch 36 step 1000/1326 l1=0.0645 g=0.0645 d=0.0000
+00:37:40 | epoch 36/50 train_l1=0.0645 val_l1=0.0619 val_sisdr_imp=6.53 dB val_pesq=2.278 time=90s
+00:38:20 |   epoch 37 step 1000/1326 l1=0.0644 g=0.0644 d=0.0000
+00:39:11 | epoch 37/50 train_l1=0.0645 val_l1=0.0620 val_sisdr_imp=6.53 dB val_pesq=2.278 time=91s
+00:39:51 |   epoch 38 step 1000/1326 l1=0.0643 g=0.0643 d=0.0000
+00:40:40 | epoch 38/50 train_l1=0.0644 val_l1=0.0619 val_sisdr_imp=6.58 dB val_pesq=2.300 time=88s *best
+00:41:20 |   epoch 39 step 1000/1326 l1=0.0642 g=0.0642 d=0.0000
+00:42:09 | epoch 39/50 train_l1=0.0644 val_l1=0.0624 val_sisdr_imp=6.49 dB val_pesq=2.246 time=88s
+00:42:49 |   epoch 40 step 1000/1326 l1=0.0652 g=0.0652 d=0.0000
+00:43:40 | epoch 40/50 train_l1=0.0649 val_l1=0.0624 val_sisdr_imp=6.41 dB val_pesq=2.250 time=91s
+00:44:19 |   epoch 41 step 1000/1326 l1=0.0642 g=0.0642 d=0.0000
+00:45:09 | epoch 41/50 train_l1=0.0645 val_l1=0.0625 val_sisdr_imp=6.41 dB val_pesq=2.230 time=89s
+00:45:49 |   epoch 42 step 1000/1326 l1=0.0639 g=0.0639 d=0.0000
+00:46:38 | epoch 42/50 train_l1=0.0639 val_l1=0.0613 val_sisdr_imp=6.50 dB val_pesq=2.278 time=89s
+00:47:17 |   epoch 43 step 1000/1326 l1=0.0640 g=0.0640 d=0.0000
+00:48:06 | epoch 43/50 train_l1=0.0640 val_l1=0.0616 val_sisdr_imp=6.59 dB val_pesq=2.285 time=88s *best
+00:48:46 |   epoch 44 step 1000/1326 l1=0.0640 g=0.0640 d=0.0000
+00:49:34 | epoch 44/50 train_l1=0.0638 val_l1=0.0621 val_sisdr_imp=6.54 dB val_pesq=2.294 time=88s
+00:50:17 |   epoch 45 step 1000/1326 l1=0.0642 g=0.0642 d=0.0000
+00:51:06 | epoch 45/50 train_l1=0.0641 val_l1=0.0614 val_sisdr_imp=6.64 dB val_pesq=2.278 time=92s *best
+00:51:45 |   epoch 46 step 1000/1326 l1=0.0640 g=0.0640 d=0.0000
+00:52:33 | epoch 46/50 train_l1=0.0639 val_l1=0.0609 val_sisdr_imp=6.56 dB val_pesq=2.302 time=88s
+00:53:14 |   epoch 47 step 1000/1326 l1=0.0642 g=0.0642 d=0.0000
+00:54:04 | epoch 47/50 train_l1=0.0641 val_l1=0.0614 val_sisdr_imp=6.55 dB val_pesq=2.289 time=90s
+00:54:44 |   epoch 48 step 1000/1326 l1=0.0636 g=0.0636 d=0.0000
+00:55:33 | epoch 48/50 train_l1=0.0635 val_l1=0.0611 val_sisdr_imp=6.65 dB val_pesq=2.303 time=89s *best
+00:56:13 |   epoch 49 step 1000/1326 l1=0.0635 g=0.0635 d=0.0000
+00:57:00 | epoch 49/50 train_l1=0.0638 val_l1=0.0615 val_sisdr_imp=6.51 dB val_pesq=2.270 time=87s
+00:57:40 |   epoch 50 step 1000/1326 l1=0.0634 g=0.0634 d=0.0000
+00:58:28 | epoch 50/50 train_l1=0.0634 val_l1=0.0615 val_sisdr_imp=6.64 dB val_pesq=2.280 time=88s
+00:58:34 | finished C:\Users\manta\Desktop\VU\Magistras\Denoising_project\nn_denoise\runs\rnn_v2_2026_11_23_23_45\seed0 | best checkpoint: epoch 48 (highest val SI-SDR improvement), evaluation will use best.pt, not last.pt
