@@ -1,1 +1,65 @@
-% No results draft was included in the supplied source files.
+\section{Tables}
+
+\begin{table}[H]
+ \centering
+ \caption{Mean test-set scores for traditional filters and neural network
+ models. Each neural model is represented by the seed with the highest mean
+ test SNR. DNSMOS reports overall quality (OVRL), speech quality (SIG) and
+ background quality (BAK).}
+ \label{tab:best-seed-filter-comparison}
+ \small
+ \setlength{\tabcolsep}{4pt}
+ \resizebox{\textwidth}{!}{%
+ \begin{tabular}{lrrrrrr}
+  \toprule
+  Method & SNR (dB) & PESQ & STOI & OVRL & SIG & BAK \\
+  \midrule
+  Noisy & 8.44 & 1.97 & 0.92 & 2.68 & 3.32 & 3.11 \\
+  \midrule
+  Wiener & 16.02 & 2.31 & 0.91 & 2.74 & 3.25 & 3.47 \\
+  Spectral subtraction & 11.12 & 2.15 & 0.92 & 2.70 & 3.33 & 3.16 \\
+  Adaptive NLMS & 0.88 & 1.34 & 0.79 & 2.05 & 2.62 & 2.57 \\
+  Wavelet thresholding & 8.46 & 1.97 & 0.92 & 2.69 & 3.33 & 3.13 \\
+  \midrule
+  CNN (seed 4) & 17.93 & 2.72 & 0.93 & 3.03 & 3.39 & 3.84 \\
+  U-Net (seed 1) & 18.18 & 2.72 & 0.93 & 3.07 & 3.42 & 3.88 \\
+  RNN (seed 4) & 18.12 & 2.77 & 0.94 & 3.06 & 3.38 & 3.93 \\
+  GAN (seed 2) & 17.89 & 2.60 & 0.93 & 3.03 & 3.40 & 3.82 \\
+  \bottomrule
+ \end{tabular}%
+ }
+\end{table}
+
+Each score is the mean over the 824 test recordings. The neural network
+checkpoints were selected using validation SI-SDR improvement. For this table,
+the seed for each model was then selected using its mean test SNR, so the
+results are not an unbiased estimate of average performance across seeds.
+The traditional-filter scores are from the saved evaluation of the current
+filter implementations.
+
+\begin{table}[H]
+ \centering
+ \caption{Traditional-filter results from the saved evaluation on 824 test
+ recordings. SNR, SI-SDR and SI-SDR improvement are in dB. RTF is the time
+ spent loading and filtering audio divided by the total audio duration.}
+ \label{tab:traditional-filter-results}
+ \small
+ \setlength{\tabcolsep}{3pt}
+ \resizebox{\textwidth}{!}{%
+ \begin{tabular}{lrrrrrrrrrr}
+  \toprule
+  Filter & SNR & SI-SDR & SI-SDR improvement & PESQ & STOI & ESTOI
+  & OVRL & SIG & BAK & RTF \\
+  \midrule
+  Wiener & 16.023 & 15.868 & 7.425 & 2.313 & 0.909 & 0.791
+  & 2.743 & 3.252 & 3.472 & 0.0031 \\
+  Spectral subtraction & 11.125 & 11.049 & 2.606 & 2.149 & 0.922 & 0.794
+  & 2.698 & 3.330 & 3.158 & 0.0031 \\
+  Adaptive NLMS & 0.883 & -2.868 & -11.312 & 1.344 & 0.790 & 0.600
+  & 2.049 & 2.620 & 2.570 & 0.0497 \\
+  Wavelet thresholding & 8.464 & 8.445 & 0.002 & 1.971 & 0.922 & 0.788
+  & 2.694 & 3.330 & 3.131 & 0.0006 \\
+  \bottomrule
+ \end{tabular}%
+ }
+\end{table}

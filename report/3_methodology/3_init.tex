@@ -1,23 +1,32 @@
 \section{Dataset and experimental setup}
 \label{sec:experiments}
 
-This section describes the dataset, the setup and the metrics used to evaluate
-the denoising.
+This section describes the dataset and the metrics used to evaluate the
+denoising.
 
 \subsection{Dataset and descriptive statistics}
 
-The dataset published by \citet{valentini2017dataset} contains clean and noisy
-speech recordings sampled at 48~kHz. Corresponding clean and noisy recordings
-from the same speaker are paired by filename.
+The effectiveness of the denoising methods is evaluated using the publicly
+available speech dataset published by \citet{valentini2017dataset}. It is
+selected because it provides paired clean and noisy recordings from multiple
+speakers under several noise conditions and is suitable for the denoising task.
+The recordings are sampled at 48~kHz, and corresponding clean and noisy files
+are paired by having the same filename. The dataset is available from the
+University of Edinburgh DataShare
+repository\footnote{\url{https://doi.org/10.7488/ds/2117}}.
+
+The training recordings include ten noise types at nominal SNRs of 0, 5, 10 and
+15~dB. The test recordings include five different noise types at nominal SNRs of
+2.5, 7.5, 12.5 and 17.5~dB (\tabref{tab:noise-conditions}). The test speakers
+and noise types are absent from training.
 
 \begin{table}[htbp]
  \centering
- \caption{Dataset sizes calculated from the extracted recordings. Durations
- are per clean or noisy set, not the sum of both.}
+ \caption{Dataset description. Durations are per clean or noisy set.}
  \label{tab:dataset-sizes}
  \begin{tabular}{lrrr}
   \toprule
-  Dataset split & WAV pairs & Speakers & Duration \\
+  Dataset & WAV pairs & Number of speakers & Duration \\
   \midrule
   Training (56-speaker folder) & 23,075 & 58 & 19 h 2 min \\
   Test & 824 & 2 & 0 h 35 min \\
@@ -27,77 +36,84 @@ from the same speaker are paired by filename.
  \end{tabular}
 \end{table}
 
-\tabref{tab:dataset-sizes} summarizes the extracted files used in the
-experiments. The recordings are mono, 16-bit WAV files sampled at 48~kHz. The
-training folder is named for 56 speakers, but after inspecting it contained 58
-distinct speaker IDs, therefore, in this work we will assume the IDs are
-distinct speakers and will be treated as such in this work. Durations are
-calculated from WAV files and include silence and noise.
+\tabref{tab:dataset-sizes} summarizes the dataset files used in this paper. The
+recordings are single-channel, WAV files sampled at 48~kHz. The training folder
+is named for 56 speakers, but after inspecting, it contained 58 distinct speaker
+IDs, therefore, in this work we will assume the IDs are distinct speakers and
+will be treated as such in this work. 
+
+
+\begin{table}[htbp]
+ \centering
+ \caption{Noise types and nominal input SNRs.}
+ \label{tab:noise-conditions}
+ \begin{tabularx}{\textwidth}{@{}lXl@{}}
+  \toprule
+  Dataset & Noise types & Nominal SNR (dB) \\
+  \midrule
+  Training & Babble, cafeteria, car, kitchen, meeting, metro,
+  restaurant, station, traffic & 0, 5, 10, 15 \\
+  Test & Bus, cafe, living room, office, public square & 2.5, 7.5, 12.5, 17.5 \\
+  \bottomrule
+ \end{tabularx}
+\end{table}
+
 
 Speaker metadata for the training folder lists 29 female speakers (approximately
 9 hours 58 minutes) and 29 male speakers (approximately 9 hours 4 minutes),
 with recorded ages from 18 to 29 years. The most common listed accents are
 Scottish (17 speakers, approximately 5 hours 31 minutes), American (13 speakers,
 approximately 4 hours 22 minutes) and Canadian (7 speakers, approximately
-2 hours 15 minutes). The remaining 21 speakers have other listed accents.
+2 hours 15 minutes). The remaining speakers have other accents.
 
-\figref{fig:training-demographics} shows how the recorded hours are
-distributed by the gender, age, accent and region labels in the speaker
-metadata. The region chart groups the less common labels together.
+\figref{fig:training-demographics} shows how the recorded hours are distributed
+by the gender, age, accent and region labels in the dataset.
 
 \begin{figure}[H]
  \centering
  \includegraphics[width=\textwidth]{images/training_56_demographics.png}
  \caption{Recorded duration by speaker characteristics in the 56-speaker
- training folder. Less common region labels are grouped as other regions.}
+ training dataset.}
  \label{fig:training-demographics}
 \end{figure}
 
 \subsection{Experimental setup}
 
-The experiments compare three neural baselines (CNN, RNN and GAN), a Wiener
-filter, mild and strong spectral subtraction, wavelet thresholding, and a
-single-channel adaptive filter. The wavelet baseline uses a four-level
-Daubechies~4 transform and a soft threshold for each detail band, with noise
-levels estimated from the initial 200~ms of each recording. The adaptive
-filter uses normalized LMS to predict the current sample
-from a delayed version of the noisy recording. Its output is the predictable
-component, not the error signal of a two-microphone noise canceller. It uses
-32 taps, a 2~ms delay and a step size of 0.1. The filter can suppress
-uncorrelated noise, but can also attenuate speech that is not predictable.
-The neural models estimate
-time--frequency masks. The RNN uses a bidirectional gated recurrent unit, and
-the GAN uses a CNN generator with a discriminator. Each neural model was
-trained for five epochs. Speakers reserved for validation
-are separate from the training speakers, and the test speakers are separate
-from both. Audio is resampled to 16~kHz. Training uses the first two seconds
-of each recording, padding shorter recordings.
+Audio is resampled to 16~kHz before processing. This sample rate is common in
+speech processing, some of the evaluation metrics are designed for this rate.
+The metrics used in this study also evaluate denoising at 16~kHz. Training uses
+random one second segments, with a new segment position each epoch. The training
+split contains 21,225 pairs from 53 speakers. The validation split contains
+1,850 complete recordings from five different speakers. The test split contains
+824 complete recordings from two speakers absent from both training and
+validation.
 
 \subsection{Evaluation metrics}
 
-Denoising can improve one aspect of a recording while damaging another.
-For example, removing more noise can also remove quiet parts of speech. The
-experiments therefore use several objective measures: signal-to-noise ratio
-(SNR), perceptual evaluation of speech quality (PESQ), short-time objective
-intelligibility (STOI), and DNSMOS. SNR, PESQ and STOI compare the evaluated
-signal with the corresponding clean recording. DNSMOS does not need a clean
-reference. These measures estimate different properties and do not replace
-listening tests.
+Denoising can improve a recording and it is importantant to measure its effect.
+Researchers for the experiments use several objective measures: signal-to-noise
+ratio (SNR), scale-invariant signal-to-distortion ratio (SI-SDR), perceptual
+evaluation of speech quality (PESQ), short-time objective intelligibility
+(STOI), and DNSMOS. SNR, SI-SDR, PESQ and STOI compare the evaluated signal with
+the corresponding clean recording. DNSMOS does not need a clean reference and it
+is an accurate speech quality metric \citep{reddy2022dnsmos}.
 
-SNR measures the strength of the clean signal relative to the difference
-between the clean and evaluated signals. In these experiments it is calculated
-as
+SNR measures the level of the clean signal relative to the noise, which is the
+difference between the clean and evaluated signals.
+
+SI-SDR measures the error after projecting the estimate onto the clean
+reference, so it is insensitive to an overall change of gain
+\citep{leroux2018sisdr}. For reference and estimate vectors $\mathbf{s}$ and
+$\hat{\mathbf{s}}$, it is calculated as
 \begin{equation}
- \mathrm{SNR}_{\mathrm{eval}} =
- 10\log_{10}
- \frac{\sum_n s^2[n]}{\sum_n (s[n]-\hat{s}[n])^2}
- \quad \text{dB},
+ a=\frac{\langle\hat{\mathbf{s}},\mathbf{s}\rangle}
+         {\|\mathbf{s}\|_2^2},\qquad
+ \mathrm{SI\mbox{-}SDR}=10\log_{10}
+ \frac{\|a\mathbf{s}\|_2^2}{\|\hat{\mathbf{s}}-a\mathbf{s}\|_2^2}.
 \end{equation}
-where $s[n]$ is the clean reference and $\hat{s}[n]$ is the evaluated estimate.
-For the noisy baseline, the estimate is $y[n]$. A higher score means a smaller
-error relative to the reference, but
-the error includes speech distortion as well as remaining noise. SNR alone
-does not describe how the result sounds to a listener.
+SI-SDR improvement is the enhanced signal's SI-SDR minus the noisy signal's
+SI-SDR for the same file. Its reported mean is the mean of these per-file
+differences; the noisy baseline has zero improvement.
 
 PESQ estimates perceived speech quality by comparing the reference and the
 evaluated signal using a perceptual model \citep{rix2001}. The comparison is
@@ -119,10 +135,9 @@ understood.
 DNSMOS estimates quality without a clean reference. Its P.835 model was
 trained using subjective ratings and predicts separate scores for overall
 quality (OVRL), speech quality (SIG), and background quality (BAK)
-\citep{reddy2022dnsmos}. The implementation also reports a P.808 overall
-quality prediction. Higher scores indicate better predicted quality, including
+\citep{reddy2022dnsmos}. Higher scores indicate better predicted quality, including
 less objectionable background noise for BAK. 
 
 All signals are processed at 16~kHz in the experiments. This also matches
 the input rate used by the wideband PESQ and DNSMOS implementations. The
-results in the next section are averages over test recordings.
+results in the next section are averages over test recordings. 

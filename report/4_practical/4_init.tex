@@ -1,44 +1,258 @@
 \section{Experimental results}
 \label{sec:results}
 
-\tabref{tab:experiment-results} presents the mean per-recording scores for
-all 824 test pairs for every method. The noisy row is the unprocessed
-baseline. 
+\subsection{Implementation and training}
+
+The experiments compare four neural network models (CNN, U-Net, RNN, and GAN), a
+Wiener filter, spectral subtraction, wavelet thresholding, and an adaptive
+filter. The adaptive filter uses normalized LMS to predict the current sample
+from a delayed version of the noisy recording. Its output is the predictable
+component, not the error signal of a two-microphone noise canceller. It uses 32
+taps, a 2~ms delay and a step size of 0.1. The filter can suppress uncorrelated
+noise, but can also attenuate speech that is not predictable.
+
+The neural network models estimate time--frequency masks from compressed
+magnitude spectrograms. A Hann-window STFT with a transform length of 512 samples
+and a hop of 128 samples gives 257 frequency bins. The input compression is
+$(|Y|^2+10^{-8})^{0.15}$. The predicted sigmoid mask multiplies the complex
+noisy STFT, and the inverse STFT reconstructs the signal using the noisy phase.
+The CNN uses dilated convolutions. U-Net uses two downsampling stages and two
+upsampling stages with concatenated skip connections. The RNN groups four
+adjacent frequency bins into each patch and applies an LSTM along time followed
+by a bidirectional LSTM along frequency. The GAN uses the CNN as its generator
+and a conditional discriminator during training only.
+
+Each neural network model is trained for 50 epochs with a batch size of 16.
+Dropping the incomplete final batch leaves 21,216 crops processed per epoch.
+Training minimizes the mean absolute difference between the 
+spectrogram magnitudes of the enhanced and clean speech. The Adam
+optimizer was used with a learning rate of $10^{-3}$ for CNN, U-Net and RNN, matching
+the rate reported in \citep{westhausen2020}. The GAN uses a
+learning rate of $2\times10^{-4}$, the same rate that was used for speech
+enhancement with a generative adversarial network \citep{pascual2017}.
+Following an initial reconstruction-only stage, the GAN combines
+a least-squares adversarial objective with 100 times the L1 loss.
+
+One training example is a pair of noisy and clean crops containing
+16,000 waveform samples each. The two crops start at the same randomly
+selected position, preserving alignment. Their STFT representation has
+257 frequency bins and 126 time frames, so the network input has shape
+$16\times1\times257\times126$ for a complete batch.
+There are 1,326 complete batches per epoch. An epoch therefore processes
+21,216 one-second crop pairs, not all samples of every training recording.
+The files are shuffled before batching, so the nine omitted crop pairs
+need not be the same in every epoch. Validation and test use complete
+recordings with batch size one and no random cropping.
+
+\subsubsection{Training loss}
+
+All four models use the mean absolute error between the compressed magnitude
+of the enhanced spectrum and the compressed magnitude of the clean spectrum.
+Let $C(A)=(|A|^2+10^{-8})^{0.15}$ denote compression, $Y$ and $S$ the noisy
+and clean STFTs, and $M_\theta$ the predicted mask. The reconstruction loss is
+\begin{equation}
+ \mathcal{L}_{\mathrm{L1}}=
+ \frac{1}{BFT}\sum_{b=1}^{B}\sum_{k=1}^{F}\sum_{m=1}^{T}
+ \left|C\!\left(M_{\theta,b,k,m}Y_{b,k,m}\right)
+             -C\!\left(S_{b,k,m}\right)\right|,
+ \label{eq:training-l1}
+\end{equation}
+where $B$ is batch size, $F$ is the number of frequency bins and $T$ is the
+number of frames. This is a spectral reconstruction loss, not waveform error
+or PESQ. A lower loss means that the compressed magnitudes are closer.
+The plotted training loss is the mean of the batch losses over an epoch.
+Validation loss is the mean of the per-recording losses over the validation set.
+
+During adversarial training, the GAN generator minimizes
+\begin{equation}
+ \mathcal{L}_{G}=\mathbb{E}[(D(Y,\hat{S})-1)^2]
+                    +100\mathcal{L}_{\mathrm{L1}},
+\end{equation}
+and the discriminator minimizes
+\begin{equation}
+ \mathcal{L}_{D}=\tfrac{1}{2}\mathbb{E}[(D(Y,S)-1)^2]
+                    +\tfrac{1}{2}\mathbb{E}[D(Y,\hat{S})^2].
+\end{equation}
+Here $D$ receives compressed noisy and candidate spectra as two channels.
+The training-loss curve for GAN shows its L1 component, allowing comparison
+with the other models. Generator and discriminator objectives are shown
+separately.
+
+\subsection{Learning curves}
+
+\figref{fig:learning-curves} shows the epoch-level training and validation
+curves for CNN, U-Net, RNN and GAN. Training loss uses random one-second
+crops; validation loss and SI-SDR improvement use all 1,850 complete validation
+recordings. Validation PESQ uses a fixed subset of up to 50 recordings, excluding
+failed calculations. It is not the PESQ average over the test set.
+The dashed zero line is the noisy baseline for SI-SDR improvement; no noisy
+validation loss or PESQ baseline is inferred from the test scores.
+
+\begin{figure}[htbp]
+ \centering
+ \includegraphics[width=\textwidth]{images/training_validation_curves.png}
+ \caption{Training L1 loss, validation L1 loss, validation SI-SDR improvement
+ and validation PESQ across 50 epochs. Lower loss and higher SI-SDR improvement
+ and PESQ indicate better performance on their respective criteria.}
+ \label{fig:learning-curves}
+\end{figure}
+
+The largest changes occur early in training, followed by smaller improvements
+and fluctuations. Random crop selection changes the training examples between
+epochs, while the validation recordings remain fixed. Consequently, a training
+curve need not decrease at every epoch. RNN reaches the lowest reconstruction
+loss among the plotted models, but U-Net reaches the highest validation SI-SDR
+improvement. A lower spectral L1 loss therefore does not imply the highest
+score on every evaluation metric.
 
 \begin{table}[htbp]
  \centering
- \caption{Mean test-set scores. OVRL, SIG, BAK and P.808 are DNSMOS
- predictions.}
+ \caption{Training and validation scores at the checkpoint selected by
+ maximum mean validation SI-SDR improvement. All models are trained for
+ 50 epochs. Bold values indicate the lowest losses or highest quality scores.}
+ \label{tab:learning-summary}
+ \small
+ \begin{tabular}{lrrrrr}
+  \toprule
+  Model & Selected epoch & Training L1 & Validation L1 & Improvement (dB) & PESQ \\
+  \midrule
+  CNN & 45 & 0.07 & 0.07 & 6.79 & 2.16 \\
+  U-Net & 45 & 0.07 & 0.07 & \textbf{7.17} & 2.16 \\
+  RNN & 45 & \textbf{0.06} & \textbf{0.06} & 6.96 & \textbf{2.38} \\
+  GAN & 45 & 0.07 & 0.08 & 6.53 & 2.12 \\
+  \bottomrule
+ \end{tabular}
+\end{table}
+
+The selected epochs in \tabref{tab:learning-summary} are not necessarily
+the last epoch or the epoch with the highest PESQ. For example, RNN is
+selected at epoch 45 even though its validation PESQ reaches 2.41 at epoch 50.
+Checkpoint selection uses validation SI-SDR improvement only, without consulting
+test results. Bold values are determined before rounding, so displayed losses
+can be equal even when their unrounded values differ.
+
+\begin{figure}[htbp]
+ \centering
+ \includegraphics[width=\textwidth]{images/gan_training_losses.png}
+ \caption{GAN generator and discriminator losses. The dashed line marks
+ the transition from reconstruction-only training to adversarial training.}
+ \label{fig:gan-learning}
+\end{figure}
+
+The generator-loss scale changes when the weighted reconstruction and
+adversarial terms are introduced (\figref{fig:gan-learning}). This change
+does not by itself mean that speech quality suddenly deteriorates.
+The discriminator is inactive during reconstruction-only training and then
+learns to separate clean and generated candidates. Its loss describes this
+training task, not perceptual quality; it should not be compared numerically
+with PESQ or the generator loss.
+
+\clearpage
+\subsection{Test-set evaluation}
+
+To evaluate enhanced speech quality, the following objective measures are
+computed for the 824 test recordings. Higher values are better for each
+measure. SNR, SI-SDR, SI-SDR improvement, PESQ and STOI use the corresponding
+clean reference; DNSMOS is the exception and requires no clean reference.
+\begin{itemize}
+ \item \textbf{SNR (dB):} clean-signal energy relative to reconstruction-error
+ energy. A higher value indicates less total error, including residual noise
+ and speech distortion. Its range is not bounded.
+ \item \textbf{SI-SDR and improvement (dB):} distortion after compensating
+ for an overall gain difference. Improvement subtracts each file's noisy
+ SI-SDR; positive values indicate an improvement over that input.
+ \item \textbf{PESQ:} predicted perceptual speech quality, evaluated using
+ wideband PESQ at 16~kHz as specified in ITU-T P.862.2 (2007)
+ \citep{itu_p8622}. The implementation returns a mapped, MOS-like wideband
+ score, approximately 1 to 4.64. This is not the raw PESQ scale commonly
+ described as $-0.5$ to $4.5$. P.862.2 was withdrawn in 2024, so it is used
+ here for comparison with established speech-enhancement work, not presented
+ as the current ITU recommendation.
+ \item \textbf{STOI:} predicted speech intelligibility, usually expressed
+ between 0 and 1. A value closer to 1 indicates greater similarity of the
+ relevant short-time speech patterns, not the percentage of words understood.
+ \item \textbf{DNSMOS P.835:} predictions on the mean-opinion-score scale
+ from 1 (poor) to 5 (excellent), with SIG for speech quality, BAK for background
+ quality and OVRL for overall quality \citep{reddy2022dnsmos}.
+ These are model predictions, not direct listener ratings.
+\end{itemize}
+The tables report unweighted means of the per-recording scores, rather than
+pooling all waveform samples into one score.
+
+\tabref{tab:experiment-results} presents the mean per-recording scores for
+all 824 test pairs for every method. The noisy row represents the unprocessed
+input. Bold values identify the highest unrounded mean in each metric column,
+not statistically significant differences. Scores are rounded to two decimal
+places, so some displayed values are equal despite different unrounded means.
+
+\begin{table}[htbp]
+ \centering
+ \caption{Mean test-set scores for neural network models and
+ classical filters. OVRL, SIG and BAK are DNSMOS P.835 predictions.
+ The highest mean in each metric column is bold.}
  \label{tab:experiment-results}
  \small
  \setlength{\tabcolsep}{4pt}
  \resizebox{\textwidth}{!}{%
- \begin{tabular}{lrrrrrrrr}
+ \begin{tabular}{lrrrrrr}
   \toprule
-  Method & Files & SNR (dB) & PESQ & STOI & OVRL & SIG & BAK & P.808 \\
+  Method & SNR (dB) & PESQ & STOI & OVRL & SIG & BAK \\
   \midrule
-  Noisy & 824 & 8.450 & 1.967 & 0.921 & 2.682 & 3.323 & 3.108 & 3.085 \\
-  CNN & 824 & 15.547 & 2.172 & 0.887 & 2.707 & 3.236 & 3.386 & 3.071 \\
-  RNN & 824 & 17.778 & 2.562 & 0.935 & 3.033 & 3.358 & 3.918 & 3.315 \\
-  GAN & 824 & 13.982 & 2.308 & 0.905 & 2.817 & 3.370 & 3.427 & 3.264 \\
-  Wiener & 824 & 16.025 & 2.309 & 0.909 & 2.743 & 3.253 & 3.471 & 3.221 \\
-  Spectral subtraction (mild) & 824 & 11.130 & 2.144 & 0.922 & 2.697 & 3.329 & 3.156 & 3.149 \\
-  Spectral subtraction (strong) & 824 & 15.017 & 2.333 & 0.917 & 2.732 & 3.281 & 3.360 & 3.139 \\
-  Adaptive NLMS & 824 & 0.886 & 1.344 & 0.790 & 2.049 & 2.620 & 2.570 & 2.788 \\
-  Wavelet thresholding & 824 & 8.106 & 1.957 & 0.898 & 2.681 & 3.217 & 3.302 & 3.013 \\
+  Noisy & 8.44 & 1.97 & 0.92 & 2.68 & 3.32 & 3.11 \\
+  CNN & 17.83 & 2.73 & 0.93 & 3.03 & 3.40 & 3.85 \\
+  U-Net & 17.91 & 2.75 & 0.93 & \textbf{3.07} & \textbf{3.42} & 3.88 \\
+  RNN & \textbf{17.98} & \textbf{2.77} & \textbf{0.94} & 3.05 & 3.37 & \textbf{3.93} \\
+  GAN & 17.83 & 2.66 & 0.93 & 3.01 & 3.38 & 3.83 \\
+  \midrule
+  Wiener & 16.02 & 2.31 & 0.91 & 2.74 & 3.25 & 3.47 \\
+  Spectral subtraction & 11.13 & 2.14 & 0.92 & 2.70 & 3.33 & 3.16 \\
+  Adaptive NLMS & 0.89 & 1.34 & 0.79 & 2.05 & 2.62 & 2.57 \\
+  Wavelet thresholding & 8.11 & 1.96 & 0.90 & 2.68 & 3.22 & 3.30 \\
   \bottomrule
  \end{tabular}%
  }
 \end{table}
 
-The CNN, RNN, GAN, Wiener filter and both spectral subtraction settings
-improve mean SNR and PESQ compared with the noisy input.
-The RNN has the highest mean SNR, PESQ, STOI, DNSMOS OVRL, BAK and P.808
-among these methods. The GAN has the highest DNSMOS SIG. The CNN, GAN, Wiener
-filter and strong spectral subtraction have lower mean STOI than the noisy
-baseline, despite their higher SNR. Mild subtraction changes STOI only
-slightly. These differences illustrate that denoising does not
-necessarily improve estimated intelligibility.
+All four neural network models improve mean SNR, PESQ, STOI and the
+three DNSMOS scores over the noisy input. RNN has the highest mean SNR,
+PESQ, STOI and DNSMOS BAK in the common comparison, while U-Net has the
+highest DNSMOS OVRL and SIG. RNN reaches PESQ 2.77 and STOI 0.94,
+compared with 1.97 and 0.92 for the noisy input. The winning model therefore
+depends on whether the criterion emphasizes waveform error, intelligibility
+or predicted perceptual quality.
+
+\begin{table}[htbp]
+ \centering
+ \caption{Mean test-set SI-SDR and SI-SDR improvement for neural network models.
+ SI-SDR improvement is relative to each file's noisy input.
+ Bold indicates the highest mean in each metric column.}
+ \label{tab:neural-additional-metrics}
+ \begin{tabular}{lrr}
+  \toprule
+  Method & SI-SDR (dB) & Improvement (dB) \\
+  \midrule
+  Noisy & 8.44 & 0.00 \\
+  CNN & 17.75 & 9.30 \\
+  U-Net & 17.82 & 9.38 \\
+  RNN & \textbf{17.89} & \textbf{9.45} \\
+  GAN & 17.75 & 9.31 \\
+  \bottomrule
+ \end{tabular}
+\end{table}
+
+RNN also has the highest SI-SDR improvement in
+\tabref{tab:neural-additional-metrics}. Its mean SI-SDR improvement is
+9.45~dB, compared with 9.38~dB for U-Net and 9.30~dB for CNN.
+These small differences are descriptive results from a single training run and
+two test speakers, not evidence that one architecture is always superior.
+The GAN does not exceed the CNN generator trained without the adversarial
+objective in mean PESQ, STOI or DNSMOS. In these runs, adversarial training
+therefore does not provide a consistent advantage across the reported scores.
+
+The Wiener filter and spectral subtraction improve mean SNR and PESQ over the
+noisy baseline. Wiener filtering has lower mean STOI, whereas spectral
+subtraction changes it only slightly. Denoising therefore does not necessarily
+improve estimated intelligibility.
 
 The adaptive NLMS baseline has lower mean scores than the noisy input on all
 reported measures. The wavelet baseline has a higher mean DNSMOS BAK score,
@@ -47,41 +261,142 @@ the particular fixed settings used here, not to all adaptive or wavelet
 methods. They also show that a filter can suppress parts of the signal without
 improving the evaluated speech.
 
-The following spectrograms show one test recording, p232\_001.wav,
-using the settings of the evaluations above. The horizontal axis is time, the vertical
-axis is frequency, and colour represents power spectral density in decibels.
-All panels use the same colour scale. The plots show frequencies up to
-8~kHz because the signals were processed at 16~kHz.
-\figref{fig:test-clean} shows the clean reference used for comparison.
+\subsection{Results by speaker gender}
+
+The gender comparison uses CNN, U-Net and RNN and the same per-file test
+metrics. Speaker metadata identifies p232 as male (393 recordings) and p257
+as female (431 recordings). \tabref{tab:gender-results} reports the mean
+output scores for each of these two groups.
+
+\begin{table}[htbp]
+ \centering
+ \caption{Mean test scores by speaker gender. Bold marks the highest mean
+ within each gender and metric. Each gender corresponds to one speaker only.}
+ \label{tab:gender-results}
+ \small
+ \begin{tabular}{llrrrrrr}
+  \toprule
+  Gender & Model & SNR (dB) & PESQ & STOI & OVRL & SIG & BAK \\
+  \midrule
+  Male & Noisy & 8.45 & 2.17 & 0.93 & 2.69 & 3.37 & 3.08 \\
+       & CNN & 18.33 & 2.78 & 0.94 & 3.07 & 3.44 & 3.84 \\
+       & U-Net & \textbf{18.42} & 2.81 & 0.94 & \textbf{3.10} & \textbf{3.46} & 3.88 \\
+       & RNN & 18.40 & \textbf{2.84} & \textbf{0.94} & 3.10 & 3.42 & \textbf{3.94} \\
+  \midrule
+  Female & Noisy & 8.44 & 1.79 & 0.92 & 2.68 & 3.29 & 3.13 \\
+         & CNN & 17.38 & 2.68 & 0.93 & 3.00 & 3.36 & 3.86 \\
+         & U-Net & 17.45 & 2.69 & 0.93 & \textbf{3.04} & \textbf{3.38} & 3.89 \\
+         & RNN & \textbf{17.59} & \textbf{2.71} & \textbf{0.94} & 3.01 & 3.33 & \textbf{3.92} \\
+  \bottomrule
+ \end{tabular}
+\end{table}
+
+The male speaker has higher mean output PESQ and STOI, but the noisy input
+already has higher scores for that speaker. The input SNR means are nearly
+equal, so SNR alone does not explain the difference in predicted quality.
+RNN has the highest PESQ, STOI and BAK for both speakers, while U-Net
+has the highest OVRL and SIG. U-Net has the highest SNR for the male speaker,
+whereas RNN has the highest SNR for the female speaker.
+
+\begin{table}[htbp]
+ \centering
+ \caption{Mean paired improvements over the noisy input by speaker gender.
+ Positive values indicate improvement. Bold marks the highest mean within
+ each gender and metric.}
+ \label{tab:gender-improvements}
+ \begin{tabular}{llrrrr}
+  \toprule
+  Gender & Model & SI-SDR gain (dB) & PESQ gain & STOI gain & OVRL gain \\
+  \midrule
+  Male & CNN & 9.80 & 0.61 & 0.01 & 0.38 \\
+       & U-Net & \textbf{9.88} & 0.64 & 0.01 & \textbf{0.42} \\
+       & RNN & 9.86 & \textbf{0.67} & \textbf{0.02} & 0.41 \\
+  \midrule
+  Female & CNN & 8.86 & 0.89 & 0.01 & 0.32 \\
+         & U-Net & 8.92 & 0.90 & 0.01 & \textbf{0.36} \\
+         & RNN & \textbf{9.06} & \textbf{0.92} & \textbf{0.02} & 0.33 \\
+  \bottomrule
+ \end{tabular}
+\end{table}
+
+\tabref{tab:gender-improvements} subtracts the noisy score from the enhanced
+score for each recording before averaging. The female speaker has larger
+PESQ gains for all three models despite lower output PESQ, while the male
+speaker has larger SI-SDR gains. The direction of a difference therefore
+depends on whether output quality or improvement is compared.
+These are descriptive differences between p232 and p257. With only one
+speaker per gender, speaker identity and gender are confounded; neither the
+tables nor file-level statistical tests can establish a general gender effect.
+More speakers per gender would be needed to investigate that question.
+
+\subsection{Spectrogram examples}
+
+The following spectrograms illustrate the neural network outputs on two
+test recordings. Each figure shows the same clean reference, noisy
+input and four enhanced signals. The horizontal axis is time and the vertical
+axis is frequency up to 8~kHz. Colour represents STFT magnitude in decibels
+relative to a shared peak within each figure, with the same 80~dB range for
+every panel. This is a magnitude display, not a calibrated power spectral
+density measurement.
+
+\begin{figure}[p]
+ \centering
+ \includegraphics[width=\textwidth,height=0.82\textheight,keepaspectratio]{images/nn_example_p232_016.png}
+ \caption{Neural network output spectrograms for \textnormal{p232\_016.wav}:
+ office noise at nominal input SNR 12.5~dB. All panels use the same colour scale.}
+ \label{fig:test-neural-office}
+\end{figure}
+
+\figref{fig:test-neural-office} shows office noise at nominal SNR 12.5~dB.
+The noisy panel has a diffuse background between speech segments, whereas
+the enhanced panels have darker gaps and retain the prominent harmonic
+patterns. Fine spectral detail is not identical across the outputs.
+For this file, the noisy input has PESQ 3.37; U-Net reaches 3.87,
+while RNN reaches 3.78. RNN has the highest SNR, while U-Net has the highest
+PESQ and STOI for this file.
+Even within one recording, different metrics select different models.
+
+\begin{figure}[p]
+ \centering
+ \includegraphics[width=\textwidth,height=0.82\textheight,keepaspectratio]{images/nn_example_p257_129.png}
+ \caption{Neural network output spectrograms for \textnormal{p257\_129.wav}:
+ cafe noise at nominal input SNR 7.5~dB. All panels use the same colour scale.}
+ \label{fig:test-neural-cafe}
+\end{figure}
+
+\figref{fig:test-neural-cafe} shows a more difficult cafe-noise example.
+The noisy panel contains broad background energy across much of the
+frequency range. The enhanced panels reduce that background, particularly
+in the opening interval, but also differ in the weaker high-frequency
+components retained around the speech.
+The noisy signal has PESQ 1.17 and STOI 0.74. Every neural network
+model improves both scores on this file. GAN has the highest PESQ (1.94),
+RNN has the highest STOI (0.82), and U-Net has the highest SNR
+(14.77~dB) and DNSMOS OVRL (2.93).
+These per-file rankings differ from the overall means. Reduced background
+energy in a spectrogram must therefore be interpreted alongside reference
+metrics and listening, not taken by itself as proof of better speech.
+
+\clearpage
+The classical-filter figures show \textnormal{p232\_001.wav}, a different
+test recording from the neural network examples. Colour represents power
+spectral density in decibels. \figref{fig:test-clean} shows the clean reference.
 
 \begin{figure}[htbp]
  \centering
  \includegraphics[width=\textwidth]{images/test_clean_reference.png}
- \caption{Clean reference spectrogram for \textnormal{p232\_001.wav}.}
+ \caption{Clean reference for the classical-filter example
+ \textnormal{p232\_001.wav}.}
  \label{fig:test-clean}
 \end{figure}
 
-\figref{fig:test-neural} compares the noisy recording with the outputs of
-the CNN, RNN and GAN. In this example, the enhanced plots show less energy
-in the initial pause than the noisy input, while the main speech patterns
-remain visible. 
+\figref{fig:test-filters} shows the noisy recording alongside the outputs of
+Wiener filtering and spectral subtraction. Darker regions indicate lower
+spectral power, not whether speech or noise was removed.
 
 \begin{figure}[htbp]
  \centering
- \includegraphics[width=\textwidth]{images/test_neural_spectrograms.png}
- \caption{Noisy and neural-network output spectrograms for
- \textnormal{p232\_001.wav}.}
- \label{fig:test-neural}
-\end{figure}
-
-\figref{fig:test-filters} shows the same noisy recording after Wiener
-filtering and the two spectral subtraction settings. The strong setting
-removes more of the visible background energy in the initial pause than the
-mild setting. 
-
-\begin{figure}[htbp]
- \centering
- \includegraphics[width=\textwidth]{images/test_filter_spectrograms.png}
+ \includegraphics[width=\textwidth]{images/test_filter_spectrograms_single.png}
  \caption{Noisy and classical-filter output spectrograms for
  \textnormal{p232\_001.wav}.}
  \label{fig:test-filters}

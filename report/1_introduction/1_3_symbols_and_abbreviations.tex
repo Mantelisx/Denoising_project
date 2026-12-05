@@ -39,6 +39,11 @@
  function.
  \item $G_\theta$, $D_\psi$, $z$ -- GAN generator, discriminator and optional
  random input.
+ \item $B$, $F$, $T$ -- batch size, number of frequency bins and number of
+ time frames in the training-loss equation.
+ \item $C$, $M_\theta$, $\mathcal{L}_{\mathrm{L1}}$ -- magnitude compression,
+ predicted time--frequency mask and mean absolute spectral reconstruction loss.
+ \item $\mathcal{L}_G$, $\mathcal{L}_D$ -- GAN generator and discriminator losses.
 \end{itemize}
 
 \clearpage
@@ -54,10 +59,8 @@
  DNN & Deep neural network \\
  DNSMOS & Deep noise suppression mean opinion score \\
  DTLN & Dual-signal transformation LSTM network \\
- ESTOI & Extended short-time objective intelligibility \\
  FFT & Fast Fourier transform \\
  GAN & Generative adversarial network \\
- GRU & Gated recurrent unit \\
  ITU & International Telecommunication Union \\
  LMS & Least mean squares \\
  LSTM & Long short-term memory \\
