@@ -87,11 +87,57 @@ split contains 21,225 pairs from 53 speakers. The validation split contains
 1,850 complete recordings from five different speakers. The test split contains
 824 complete recordings from two speakers absent from both training and
 validation.
+The experiments compare four neural network models (CNN, U-Net, RNN and GAN)
+with Wiener filtering and spectral subtraction.
+The calculations were performed on a personal computer with an Intel Core i7-12700H
+processor, 15.6~GB of usable RAM and an NVIDIA GeForce RTX 3070 Laptop GPU
+with 8~GB of GPU memory. The operating system is Windows 11 Home.
+
+\subsubsection{Traditional filters}
+
+Wiener filtering and spectral subtraction process the noisy signal in the
+frequency domain. Both estimate noise power from the first 0.2~s of each
+recording and use the same estimate throughout that recording. Inspection of
+several speech spectrograms showed that speakers did not start speaking
+immediately, therefore the noise can be obtained. The first 0.2~s was therefore
+considered suitable for estimating the noise for this comparison. Other time
+period or noise estimation methods could be explored in future work. The Wiener
+filter uses the estimated speech and noise power to calculate a gain for each
+time--frequency bin. Frequency-domain Wiener filtering has also been used for
+single-channel speech enhancement by
+\citet{upadhyay2016}. 
+Spectral subtraction removes the estimated noise power from the noisy
+spectrum. The denoised signal is reconstructed
+using the noisy phase. 
+
+\subsubsection{Neural network models}
+
+The neural network models estimate time--frequency masks from compressed
+magnitude spectrograms. A Hann-window STFT with a transform length of 512
+samples and a hop of 128 samples gives 257 frequency bins. The same transform
+length and hop are used for Wiener filtering and spectral subtraction, to align
+comparison with the same time and frequency spacing. 
+The CNN uses dilated convolutions. U-Net uses two downsampling stages (encoders) and two
+upsampling stages (decoders) with skip connections. The RNN groups four 
+frequency bins into each patch and applies an LSTM along time followed by a
+bidirectional LSTM along frequency. The GAN uses the CNN as its generator and a
+conditional discriminator. The different neural network models will be compared
+to determine which achieves the higher results according to the evaluation
+metrics. Each neural network model is trained for 50 epochs. Training uses
+random one-second segments.
+The loss measures the mean absolute difference between the spectrogram
+magnitudes of the enhanced and clean speech. The GAN uses a least-squares
+adversarial objective combined with an L1 reconstruction loss weighted by 100,
+following the general approach of SEGAN \citep{pascual2017}. The Adam optimizer
+was used with a learning rate of $10^{-3}$ for CNN, U-Net and RNN, matching the
+initial rate reported in \citep{westhausen2020}. The GAN uses a learning rate of
+$2\times10^{-4}$, the same rate that was used for speech enhancement with a
+generative adversarial network \citep{pascual2017}.
 
 \subsection{Evaluation metrics}
 
 Denoising can improve a recording and it is importantant to measure its effect.
-Researchers for the experiments use several objective measures: signal-to-noise
+Researchers for the experiments use several measures: signal-to-noise
 ratio (SNR), scale-invariant signal-to-distortion ratio (SI-SDR), perceptual
 evaluation of speech quality (PESQ), short-time objective intelligibility
 (STOI), and DNSMOS. SNR, SI-SDR, PESQ and STOI compare the evaluated signal with
@@ -99,45 +145,25 @@ the corresponding clean recording. DNSMOS does not need a clean reference and it
 is an accurate speech quality metric \citep{reddy2022dnsmos}.
 
 SNR measures the level of the clean signal relative to the noise, which is the
-difference between the clean and evaluated signals.
-
-SI-SDR measures the error after projecting the estimate onto the clean
-reference, so it is insensitive to an overall change of gain
-\citep{leroux2018sisdr}. For reference and estimate vectors $\mathbf{s}$ and
+difference between the clean and evaluated signals. SI-SDR measures the error after projecting the estimate onto the clean
+reference, so it is insensitive to volume change
+\citep{leroux2018sisdr}. For reference and estimate signals $\mathbf{s}$ and
 $\hat{\mathbf{s}}$, it is calculated as
 \begin{equation}
- a=\frac{\langle\hat{\mathbf{s}},\mathbf{s}\rangle}
-         {\|\mathbf{s}\|_2^2},\qquad
  \mathrm{SI\mbox{-}SDR}=10\log_{10}
- \frac{\|a\mathbf{s}\|_2^2}{\|\hat{\mathbf{s}}-a\mathbf{s}\|_2^2}.
+ \frac{|\alpha\mathbf{s}|^2}{|\alpha\mathbf{s}-\hat{\mathbf{s}}|^2}
 \end{equation}
-SI-SDR improvement is the enhanced signal's SI-SDR minus the noisy signal's
-SI-SDR for the same file. Its reported mean is the mean of these per-file
-differences; the noisy baseline has zero improvement.
-
-PESQ estimates perceived speech quality by comparing the reference and the
-evaluated signal using a perceptual model \citep{rix2001}. The comparison is
-designed to account for how audible differences are, rather than treating all
-waveform errors equally. A higher score indicates better predicted quality.
-The experiments use the wideband version at 16~kHz. PESQ was originally
-developed for telephone networks and speech codecs, so its score should be
-interpreted with care for noise suppression. The ITU has withdrawn the P.862
-family of recommendations, including the wideband extension P.862.2, in
-favour of newer standards \citep{itu_p8622}.
-
-STOI estimates speech intelligibility, i.e., how much of the speech a listener
-could understand \citep{taal2011}. It compares short-time patterns in
-frequency bands of the clean and evaluated signals and combines their
-similarities into one score. A higher value indicates better predicted
-intelligibility, but it is not itself a measured percentage of words
-understood. 
-
-DNSMOS estimates quality without a clean reference. Its P.835 model was
+where $\alpha$ is the optimal scaling factor used to match reference and
+estimate signals in amplitude. 
+PESQ estimates perceived speech quality by
+comparing the reference and the evaluated signal using a perceptual model
+\citep{rix2001}. A higher score indicates better quality. STOI estimates speech
+intelligibility, i.e., the degree to which speech can be understood by a
+listener \citep{taal2011}. It does so by comparing the envelope patterns of the
+clean and denoised signals across frequency bands. The resulting correlation
+values are averaged to produce a single intelligibility score. Higher value
+indicate better intelligibility. 
+DNSMOS estimates quality without a clean reference. Its model was
 trained using subjective ratings and predicts separate scores for overall
 quality (OVRL), speech quality (SIG), and background quality (BAK)
-\citep{reddy2022dnsmos}. Higher scores indicate better predicted quality, including
-less objectionable background noise for BAK. 
-
-All signals are processed at 16~kHz in the experiments. This also matches
-the input rate used by the wideband PESQ and DNSMOS implementations. The
-results in the next section are averages over test recordings. 
+\citep{reddy2022dnsmos}. Higher scores indicate better predicted quality. 
