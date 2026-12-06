@@ -322,3 +322,65 @@ The spectrograms provide a visual example, not a ranking of the methods or
 proof of intelligibility. The scores in \tabref{tab:experiment-results}
 cover the complete test set and provide a broader comparison.
 \clearpage
+
+\subsection{Hybrid modelg}
+
+The hybrid denoising system consists of two consecutive processing stages:
+an RNN-based neural denoising model and a periodicity-based comb-filter
+post-processing stage. The RNN learns the characteristics of clean speech and
+background noise from training data. It estimates a time-frequency mask that
+is applied to the noisy STFT, and the inverse STFT gives the denoised
+waveform. However, neural denoising models may leave residual noise,
+particularly in frequency regions between the harmonics of voiced speech.
+
+To address this limitation, a comb-filter post-processing stage is applied to
+the denoised waveform. This approach is motivated by the hybrid RNNoise
+architecture of \citet{valin2018}, which combines a recurrent network with a
+pitch filter to attenuate noise between speech harmonics. The filter used here
+is a simplified time-domain variant. RNNoise applies its pitch filter in the
+frequency domain, before the neural gains, with a separate filtering strength
+for each frequency band. The present filter is applied after the RNN, with one
+fixed strength for the whole spectrum.
+
+The post-filter operates on frames of 512 samples (32~ms) with a hop of
+128 samples (8~ms), that is, with 75\% overlap. For each frame, the mean is
+removed before the normalized autocorrelation is calculated using the fast
+Fourier transform (FFT). The autocorrelation at each lag is normalized by the
+energies of the two overlapping frame segments, so its value lies between
+$-1$ and $1$. The algorithm searches for the strongest periodicity at lags of
+45--228 samples, corresponding to fundamental frequencies of approximately
+70--350~Hz. The range was chosen from measurements of the fundamental
+frequency, which is perceived as voice pitch. In a study, men's average pitch ranged from 78 to 182~Hz and women's from 126
+to 307~Hz \citep{pisanski2021}. The range was therefore set to
+approximately 70--350~Hz, which covers this range.
+
+The estimated pitch period $\tau$ is the lag with the highest normalized
+autocorrelation. To avoid modifying frames without sufficiently strong
+periodic characteristics, filtering is activated only when this maximum
+exceeds 0.7. This threshold is an implementation-specific decision intended to
+restrict filtering to strongly periodic frames.
+
+When the threshold is exceeded, the frame is combined with its delayed version
+according to
+\begin{equation}
+ \hat{s}_{\mathrm{c}}[n]=0.75\,\hat{s}[n]+0.25\,\hat{s}[n-\tau],
+ \label{eq:comb}
+\end{equation}
+where $\hat{s}[n]$ denotes the RNN-denoised signal, $\tau$ is the estimated
+pitch period in samples and $\hat{s}[n-\tau]$ is the delayed signal. The
+delayed samples are taken from the complete waveform, so they may precede the
+current frame. Harmonics that repeat every $\tau$ samples add coherently,
+whereas components midway between harmonics are attenuated by up to 6~dB.
+The delayed-signal weight was set to 0.25 to limit modifications to the
+denoised speech while introducing information from the estimated periodic
+structure. Otherwise, the frame is retained without additional filtering.
+% TODO (author to confirm before uncommenting): state how the 0.7 threshold
+% and 0.25 weight were chosen, e.g. "The threshold and weight were fixed
+% before evaluation and were not tuned on test data."
+
+The processed frames are recombined by Hann-weighted overlap-add, normalized
+by the sum of the window weights. Transitions between filtered and unfiltered
+frames are therefore gradual, and the output has the same length as the input.
+
+% TODO: add the full test-set results table (Noisy, RNN, RNN + comb filter)
+% from analysis/rnn2d_scenario_results/comb_summary_full.csv when the run finishes.
