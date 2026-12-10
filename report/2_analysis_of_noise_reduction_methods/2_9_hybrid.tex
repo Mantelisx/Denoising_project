@@ -27,11 +27,4 @@ Other systems combine different neural components. DCCRN combines a
 convolutional encoder -- decoder and recurrent layers for complex-valued
 spectral processing \citep{hu2020}. CMGAN uses a conformer-based generator and
 a metric discriminator. Its decoder estimates magnitude and complex spectra
-and combines them for reconstruction \citep{cao2022}. These are different
-architectures, so their results should be compared under the same test
-conditions.
-
-Several components can also increase design and testing effort. Errors from an
-earlier stage may affect a later stage, and the computational cost depends on
-all stages. To assess a combination, its components should be compared
-separately where possible, using the same data, quality measures, requirements.
+and combines them for reconstruction \citep{cao2022}.

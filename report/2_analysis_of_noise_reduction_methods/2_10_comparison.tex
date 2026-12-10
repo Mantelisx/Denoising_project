@@ -7,7 +7,7 @@ weights from the recording even when no training dataset is used.
 
 \begin{table}[htbp]
 \centering
-\caption{Qualitative comparison of example implementations of the reviewed methods.}
+\caption{Qualitative comparison of the reviewed methods.}
 \label{tab:assumptions}
 \small
 \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.18\textwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
@@ -18,27 +18,24 @@ Spectral subtraction & Noisy signal, noise estimate & Low computational cost & M
 \midrule
 Adaptive LMS/NLMS/RLS & Primary signal and reference, or delayed input & Filter adaptation & Reference assumptions, speech distortion\\
 \midrule
-Wiener filtering & Noisy signal, estimated statistics & Defined mean-square error objective & Speech attenuation\\
+Wiener filtering & Noisy signal, estimated noise & Defined mean-square error objective & Speech attenuation\\
 \midrule
 Wavelet thresholding & Noisy signal, threshold or noise estimate & Preserving signal details & Speech attenuation, threshold selection\\
 \midrule
-CNN & Training data & Learned local features & Unseen conditions, limited context\\
+CNN & Training data & Learning patterns & Computational cost and tuning of components\\
 \midrule
-RNN / LSTM & Training datas & Temporal state & Sequential state updates\\
+RNN / LSTM & Training datas & Learning patterns & Computational cost and tuning of components\\
 \midrule
-GAN & Training data & Adversarial training objective & Training balance, content errors\\
+GAN & Training data & Learning patterns & Computational cost and tuning of components\\
 \midrule
-Hybrid & Depends on the system & Combines processing approaches & Cost and tuning of components\\
+Hybrid & Depends on the system & Combines processing approaches & Computational cost and tuning of components\\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 At inference, the clean target is generally not available. Traditional methods
-use assumptions and estimated statistics, while neural methods use parameters
+use assumptions and estimate noise, while neural methods use parameters
 learned from training data. Both can be affected when the recording differs from
 their assumptions or training conditions.
-
 Neural network models use patterns learned from data, but their output can also contain
-residual noise or speech distortion. Generative outputs should be assessed for
-content preservation as well as naturalness. A natural-sounding result is not
-necessarily an accurate reconstruction of the words that were spoken.
+residual noise or speech distortion. 

@@ -1,0 +1,19 @@
+\begin{table}[htbp]
+ \centering
+ \caption{Mean paired improvements over the noisy input by speaker gender for the selected seeds.}
+ \label{tab:gender-improvements}
+ \small
+ \setlength{\tabcolsep}{4pt}
+ \begin{tabular}{llrrrr}
+  \toprule
+  Gender & Model & SI-SDR gain (dB) & PESQ gain & STOI gain & OVRL gain \\
+  \midrule
+  Male & CNN & 9.94 & 0.58 & 0.01 & 0.37 \\
+   & U-Net & \textbf{10.17} & 0.58 & 0.01 & 0.41 \\
+   & RNN & 10.01 & \textbf{0.64} & \textbf{0.02} & \textbf{0.42} \\
+  Female & CNN & 8.92 & 0.89 & 0.01 & 0.32 \\
+   & U-Net & 9.16 & 0.89 & 0.02 & \textbf{0.36} \\
+   & RNN & \textbf{9.20} & \textbf{0.94} & \textbf{0.02} & 0.35 \\
+  \bottomrule
+ \end{tabular}
+\end{table}

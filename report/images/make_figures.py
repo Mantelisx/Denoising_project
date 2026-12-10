@@ -110,9 +110,10 @@ def taxonomy():
         (1.5, "Traditional signal\nprocessing",
          ["Spectral subtraction", "Wiener filter", "Adaptive filters",
           "Wavelet thresholding"]),
-        (4.3, "Deep learning",
-         ["CNNs and autoencoders", "RNNs / LSTMs", "GANs"]),
-        (7.1, "Hybrid methods", []),
+        (4.3, "AI-based",
+         ["CNNs", "RNNs / LSTMs", "GANs"]),
+        (7.1, "Hybrid methods",
+         ["Filter + neural network", "Combination of AI-based\ncomponents"]),
     ]
     bus_y = 4.3
     line(ax, (4.3, B(top)[1]), (4.3, bus_y))
@@ -315,6 +316,18 @@ def cnn_encoder_decoder():
     save(fig, "cnn_encoder_decoder.png")
 
 
+# ---------------------------------------------------------------- CNN mask network (dilated convolutions)
+def cnn_mask_network():
+    fig, ax = canvas(7.4, 1.6)
+    y = 0.8
+    label(ax, 0.1, y, "noisy\nspectrogram", fs=FS - 1, ha="left")
+    cnn = box(ax, 3.7, y, 2.2, 0.9, "CNN\n(convolutional layers)", fs=FS - 1.5)
+    arrow(ax, (1.25, y), L(cnn))
+    arrow(ax, R(cnn), (6.3, y))
+    label(ax, 6.4, y, "mask\n(0 to 1)", fs=FS - 1, ha="left")
+    save(fig, "cnn_mask_network.png")
+
+
 # ---------------------------------------------------------------- RNN (LSTM) mask estimator
 def rnn_enhancement():
     fig, ax = canvas(9.0, 4.7)
@@ -345,25 +358,22 @@ def rnn_enhancement():
 
 # ---------------------------------------------------------------- conditional GAN
 def gan():
-    fig, ax = canvas(10.6, 4.6)
+    fig, ax = canvas(9.4, 4.7)
     yg = 3.6
-    label(ax, 0.1, yg, "noisy speech\n" + r"$y$", fs=FS - 1, ha="left")
-    g = box(ax, 3.1, yg, 1.8, 0.8, "Generator\n" + r"$G_\theta$")
-    arrow(ax, (1.35, yg), L(g))
-    label(ax, 3.1, 4.65, "latent noise " + r"$z$" + " (optional)", fs=FS - 2.5)
+    label(ax, 0.1, yg, "noisy speech\n" + r"$y$", fs=FS + 0.5, ha="left")
+    g = box(ax, 3.1, yg, 2.0, 0.9, "Generator\n" + r"$G_\theta$", fs=FS + 1.5)
+    arrow(ax, (1.5, yg), L(g))
+    label(ax, 3.1, 4.7, "latent noise " + r"$z$" + " (optional)", fs=FS - 1)
     arrow(ax, (3.1, 4.5), T(g))
-    d = box(ax, 7.8, 2.4, 2.0, 1.3, "Discriminator\n" + r"$D_\psi$")
+    d = box(ax, 7.8, 2.4, 2.2, 1.3, "Discriminator\n" + r"$D_\psi$", fs=FS + 1.5)
     dot(ax, 4.4, yg)
-    label(ax, 4.75, yg + 0.3, r"$\hat{s}$", fs=FS - 1)
+    label(ax, 4.75, yg + 0.3, r"$\hat{s}$", fs=FS + 0.5)
     route(ax, [R(g), (5.3, yg), (5.3, 2.85), (L(d)[0], 2.85)])
-    label(ax, 6.1, 3.15, r"$(\hat{s},\,y)$ generated", fs=FS - 2)
-    label(ax, 0.1, 0.9, "clean target\n" + r"$s$", fs=FS - 1, ha="left")
-    route(ax, [(1.3, 0.9), (5.3, 0.9), (5.3, 1.95), (L(d)[0], 1.95)])
-    label(ax, 6.1, 1.65, r"$(s,\,y)$ real", fs=FS - 2)
-    arrow(ax, R(d), (9.9, 2.4))
-    label(ax, 10.0, 2.4, "real or\nfake?", fs=FS - 1.5, ha="left")
-    loss = box(ax, 3.1, 2.0, 2.0, 0.7,
-               "Reconstruction\nloss " + r"$\|\hat{s}-s\|_1$", fs=FS - 2.5)
+    label(ax, 6.1, 3.15, r"$(\hat{s},\,y)$", fs=FS - 0.5)
+    label(ax, 0.1, 0.9, "clean target\n" + r"$s$", fs=FS + 0.5, ha="left")
+    route(ax, [(1.5, 0.9), (5.3, 0.9), (5.3, 1.95), (L(d)[0], 1.95)])
+    label(ax, 6.1, 1.65, r"$(s,\,y)$", fs=FS - 0.5)
+    loss = box(ax, 3.1, 2.0, 2.2, 0.8, "Reconstruction\nloss", fs=FS - 0.5)
     route(ax, [(4.4, yg), (4.4, 2.0), (R(loss)[0], 2.0)], ls="--")
     dot(ax, 3.1, 0.9)
     arrow(ax, (3.1, 0.9), B(loss), ls="--")
@@ -448,7 +458,7 @@ if __name__ == "__main__":
     single_channel_atp()
     comb_filter()
     cnn_encoder_decoder()
-    rnn_enhancement()
+    cnn_mask_network()
     gan()
     diffusion()
     hybrid_topologies()

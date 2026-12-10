@@ -1,0 +1,49 @@
+\section{\phantom{Appendix} Comb-filter parameter sweeps}
+\label{app:comb-sweeps}
+
+The tables report mean scores over the test recordings. It is noted that aplying
+the comb filter reduces SNR as expected, and increases PESQ.
+
+\begin{table}[htbp]
+ \centering
+ \caption{Initial comb-filter sweep. Each configuration uses RNN seed 4.}
+ \label{tab:comb-sweep-initial}
+ \footnotesize
+ \setlength{\tabcolsep}{3pt}
+ \begin{tabular}{lrrrrrrrr}
+  \toprule
+  Config. & Threshold & Weight & SNR (dB) & PESQ & STOI & SIG & BAK & OVRL \\
+  \midrule
+  Noisy & -- & -- & 8.44 & 1.97 & 0.92 & 3.32 & 3.11 & 2.68 \\
+  RNN & -- & -- & 18.12 & 2.77 & 0.94 & 3.38 & 3.93 & 3.06 \\
+  A & 0.70 & 0.10 & 17.93 & 2.79 & 0.94 & 3.39 & 3.93 & 3.07 \\
+  B & 0.70 & 0.25 & 16.68 & 2.80 & 0.94 & 3.40 & 3.93 & 3.08 \\
+  C & 0.70 & 0.50 & 14.00 & 2.73 & 0.93 & 3.39 & 3.93 & 3.07 \\
+  D & 0.50 & 0.25 & 16.15 & 2.81 & 0.94 & 3.40 & 3.93 & 3.07 \\
+  E & 0.80 & 0.25 & 17.08 & 2.80 & 0.94 & 3.40 & 3.93 & 3.08 \\
+  \bottomrule
+ \end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+ \centering
+ \caption{Second comb-filter sweep. Configuration C (threshold 0.7,
+ weight 0.05) is used in the final hybrid model.}
+ \label{tab:comb-sweep-refined}
+ \footnotesize
+ \setlength{\tabcolsep}{3pt}
+ \begin{tabular}{lrrrrrrrr}
+  \toprule
+  Config. & Threshold & Weight & SNR (dB) & PESQ & STOI & SIG & BAK & OVRL \\
+  \midrule
+  Noisy & -- & -- & 8.44 & 1.97 & 0.92 & 3.32 & 3.11 & 2.68 \\
+  RNN & -- & -- & 18.12 & 2.77 & 0.94 & 3.38 & 3.93 & 3.06 \\
+  A & 0.60 & 0.10 & 17.86 & 2.80 & 0.94 & 3.39 & 3.93 & 3.07 \\
+  B & 0.80 & 0.10 & 18.00 & 2.79 & 0.94 & 3.39 & 3.93 & 3.07 \\
+  C & 0.70 & 0.05 & 18.11 & 2.78 & 0.94 & 3.39 & 3.93 & 3.07 \\
+  D & 0.90 & 0.10 & 18.08 & 2.78 & 0.94 & 3.39 & 3.93 & 3.07 \\
+  \bottomrule
+ \end{tabular}
+\end{table}
+
+\clearpage

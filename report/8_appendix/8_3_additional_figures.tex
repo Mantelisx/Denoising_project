@@ -1,0 +1,66 @@
+\section{\phantom{Appendix} Additional spectrograms and comparison plots}
+\label{app:additional-figures}
+
+The spectrograms use CNN seed 4, U-Net seed 1, RNN seed 4 and GAN seed 2. Each
+figure contains the same clean and noisy reference recordings for all models.
+These are illustrative examples, not an independent ranking of the models. The
+line plots compare the selected runs by noise type and nominal input SNR. The
+boxplots show the distributions of scores for male speaker p232 and female
+speaker p257. 
+
+\begin{figure}[p]
+ \centering
+ \includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{images/nn_example_p257_129.png}
+ \caption{Selected neural network output spectrograms for
+ \textnormal{p257\_129.wav}: cafe noise at nominal input SNR 7.5~dB.}
+ \label{fig:test-neural-cafe}
+\end{figure}
+
+\begin{figure}[p]
+ \centering
+ \includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{images/nn_example_p232_016.png}
+ \caption{Selected neural network output spectrograms for
+ \textnormal{p232\_016.wav}: office noise at nominal input SNR 12.5~dB.}
+ \label{fig:test-neural-office}
+\end{figure}
+
+\begin{figure}[p]
+ \centering
+ \includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{images/nn_example_p232_152_1s.png}
+ \caption{Selected neural network output spectrograms for
+ \textnormal{p232\_152.wav}, from 0.5 to 1.5~s: cafe noise at nominal input
+ SNR 17.5~dB.}
+ \label{fig:test-neural-cafe-male-segment}
+\end{figure}
+
+\begin{figure}[p]
+ \centering
+ \includegraphics[width=\textwidth]{images/snr_db_line.png}
+ \caption{Output SNR by noise type and nominal input SNR for the selected seeds.}
+ \label{fig:seeded-snr}
+\end{figure}
+
+\begin{figure}[p]
+ \centering
+ \includegraphics[width=\textwidth]{images/pesq_line.png}
+ \caption{PESQ by noise type and nominal input SNR for the selected seeds.}
+ \label{fig:seeded-pesq}
+\end{figure}
+
+\begin{figure}[p]
+ \centering
+ \includegraphics[width=\textwidth]{images/stoi_line.png}
+ \caption{STOI by noise type and nominal input SNR for the selected seeds.}
+ \label{fig:seeded-stoi}
+\end{figure}
+
+\begin{figure}[p]
+ \centering
+ \includegraphics[width=\textwidth]{images/gender_output_boxplots.png}
+ \caption{Output SI-SDR, PESQ and STOI by speaker gender for the selected
+ CNN, U-Net and RNN seeds. Outlier markers are hidden, but all recordings are
+ included in the calculations. Each gender is represented by one speaker.}
+ \label{fig:gender-output-boxplots}
+\end{figure}
+
+\clearpage

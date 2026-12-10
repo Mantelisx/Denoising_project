@@ -1,0 +1,20 @@
+\begin{table}[htbp]
+ \centering
+ \caption{Mean test-set scores for classical filters and selected neural network seeds. OVRL, SIG and BAK are DNSMOS P.835 predictions.}
+ \label{tab:experiment-results}
+ \small
+ \setlength{\tabcolsep}{4pt}
+ \begin{tabular}{lrrrrrr}
+  \toprule
+  Method & SNR (dB) & PESQ & STOI & OVRL & SIG & BAK \\
+  \midrule
+  Noisy & 8.44 & 1.97 & 0.92 & 2.68 & 3.32 & 3.11 \\
+  CNN & 17.93 & 2.72 & 0.93 & 3.03 & 3.39 & 3.84 \\
+  U-Net & \textbf{18.18} & 2.72 & 0.93 & \textbf{3.07} & \textbf{3.42} & 3.88 \\
+  RNN & 18.12 & \textbf{2.77} & \textbf{0.94} & 3.06 & 3.38 & \textbf{3.93} \\
+  GAN & 17.89 & 2.60 & 0.93 & 3.03 & 3.40 & 3.82 \\
+  Wiener & 16.02 & 2.31 & 0.91 & 2.74 & 3.25 & 3.47 \\
+  Spectral subtraction & 11.12 & 2.15 & 0.92 & 2.70 & 3.33 & 3.16 \\
+  \bottomrule
+ \end{tabular}
+\end{table}

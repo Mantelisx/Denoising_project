@@ -3,8 +3,8 @@
 \begin{table}[H]
  \centering
  \caption{Mean test-set scores for traditional filters and neural network
- models. Each neural model is represented by the seed with the highest mean
- test SNR. DNSMOS reports overall quality (OVRL), speech quality (SIG) and
+ models. Neural network models use the selected seeds described in
+ Section~\ref{sec:test-set-evaluation}. DNSMOS reports overall quality (OVRL), speech quality (SIG) and
  background quality (BAK).}
  \label{tab:best-seed-filter-comparison}
  \small
@@ -18,6 +18,7 @@
   \midrule
   Wiener & 16.02 & 2.31 & 0.91 & 2.74 & 3.25 & 3.47 \\
   Spectral subtraction & 11.12 & 2.15 & 0.92 & 2.70 & 3.33 & 3.16 \\
+  Spectral subtraction (Pyroomacoustics) & 5.71 & 1.50 & 0.82 & 2.44 & 2.96 & 3.20 \\
   Adaptive NLMS & 0.88 & 1.34 & 0.79 & 2.05 & 2.62 & 2.57 \\
   Wavelet thresholding & 8.46 & 1.97 & 0.92 & 2.69 & 3.33 & 3.13 \\
   \midrule
@@ -32,7 +33,8 @@
 
 Each score is the mean over the 824 test recordings. The neural network
 checkpoints were selected using validation SI-SDR improvement. For this table,
-the seed for each model was then selected using its mean test SNR, so the
+the seeds are CNN 4, U-Net 1, RNN 4 and GAN 2, following the procedure in
+Section~\ref{sec:test-set-evaluation}. Selection uses test-set scores, so the
 results are not an unbiased estimate of average performance across seeds.
 The traditional-filter scores are from the saved evaluation of the current
 filter implementations.
@@ -55,6 +57,8 @@ filter implementations.
   & 2.743 & 3.252 & 3.472 & 0.0031 \\
   Spectral subtraction & 11.125 & 11.049 & 2.606 & 2.149 & 0.922 & 0.794
   & 2.698 & 3.330 & 3.158 & 0.0031 \\
+  Spectral subtraction (Pyroomacoustics) & 5.710 & 4.275 & -4.169 & 1.504 & 0.824 & 0.653
+  & 2.441 & 2.963 & 3.199 & 0.0206 \\
   Adaptive NLMS & 0.883 & -2.868 & -11.312 & 1.344 & 0.790 & 0.600
   & 2.049 & 2.620 & 2.570 & 0.0497 \\
   Wavelet thresholding & 8.464 & 8.445 & 0.002 & 1.971 & 0.922 & 0.788

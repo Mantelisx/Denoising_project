@@ -1,0 +1,20 @@
+\begin{table}[htbp]
+ \centering
+ \caption{U-Net: mean test scores for each training seed. Selected seed: 1.}
+ \label{tab:seeds-unet}
+ \small
+ \setlength{\tabcolsep}{4pt}
+ \begin{tabular}{lrrrrrr}
+  \toprule
+  Seed & SNR (dB) & PESQ & STOI & DNSMOS SIG & DNSMOS BAK & DNSMOS OVRL \\
+  \midrule
+  0 & 17.91 & \textbf{2.75} & 0.93 & 3.42 & \textbf{3.88} & 3.07 \\
+  1 & \textbf{18.18} & 2.72 & \textbf{0.93} & 3.42 & 3.88 & \textbf{3.07} \\
+  2 & 18.05 & 2.68 & 0.93 & 3.42 & 3.85 & 3.05 \\
+  3 & 17.89 & 2.73 & 0.93 & \textbf{3.42} & 3.85 & 3.06 \\
+  4 & 17.88 & 2.69 & 0.93 & 3.41 & 3.87 & 3.06 \\
+  Mean & 17.98 & 2.71 & 0.93 & 3.42 & 3.87 & 3.06 \\
+  SD & 0.13 & 0.03 & 0.00 & 0.00 & 0.02 & 0.01 \\
+  \bottomrule
+ \end{tabular}
+\end{table}

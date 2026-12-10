@@ -1,8 +1,29 @@
 \section{Dataset and experimental setup}
 \label{sec:experiments}
 
-This section describes the dataset and the metrics used to evaluate the
-denoising.
+This section describes the denoising process, the dataset and the metrics used
+to evaluate the denoising.
+
+\subsection{Denoising process}
+\label{sec:denoising-process}
+
+In general, speech denoising consists of a sequence of signal processing
+operations aimed at reducing unwanted noise while preserving the speech signal
+(\figref{fig:denoising-process}). Initially, the noisy input signal is obtained
+and, if required, transformed into an appropriate representation, such as the
+time-frequency domain using the Short-Time Fourier Transform (STFT). The
+denoising algorithm is then applied to this representation to suppress unwanted
+noise components while retaining relevant speech information. When denoising is
+performed then the enhanced representation is converted back into the time
+domain to reconstruct the denoised speech signal. Additional post-processing may
+also be applied to further improve the quality of the enhanced signal.
+
+\begin{figure}[htbp]
+ \centering
+ \includegraphics[width=0.9\textwidth]{images/general_denoising_process.png}
+ \caption{Denoising process}
+ \label{fig:denoising-process}
+\end{figure}
 
 \subsection{Dataset and descriptive statistics}
 

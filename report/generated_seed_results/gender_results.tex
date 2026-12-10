@@ -1,0 +1,21 @@
+\begin{table}[htbp]
+ \centering
+ \caption{Mean test scores by speaker gender for the selected seeds. Each gender corresponds to one speaker only.}
+ \label{tab:gender-results}
+ \small
+ \setlength{\tabcolsep}{4pt}
+ \begin{tabular}{llrrrrrr}
+  \toprule
+  Gender & Model & SNR (dB) & PESQ & STOI & OVRL & SIG & BAK \\
+  \midrule
+  Male & Noisy & 8.45 & 2.17 & 0.93 & 2.69 & 3.37 & 3.08 \\
+   & CNN & 18.47 & 2.75 & 0.94 & 3.06 & 3.44 & 3.82 \\
+   & U-Net & \textbf{18.71} & 2.75 & 0.94 & 3.10 & \textbf{3.46} & 3.87 \\
+   & RNN & 18.55 & \textbf{2.81} & \textbf{0.94} & \textbf{3.10} & 3.42 & \textbf{3.94} \\
+  Female & Noisy & 8.44 & 1.79 & 0.92 & 2.68 & 3.29 & 3.13 \\
+   & CNN & 17.44 & 2.68 & 0.93 & 3.00 & 3.35 & 3.85 \\
+   & U-Net & 17.69 & 2.68 & 0.93 & \textbf{3.04} & \textbf{3.39} & 3.89 \\
+   & RNN & \textbf{17.72} & \textbf{2.74} & \textbf{0.94} & 3.03 & 3.35 & \textbf{3.92} \\
+  \bottomrule
+ \end{tabular}
+\end{table}
