@@ -94,7 +94,7 @@ class RNNv2(nn.Module):
 
 
 class RNN2D(nn.Module):
-    """LSTM on the 2D spectrogram (ReNet style). Groups of 4 neighbouring frequency bins form one patch (257 -> 65 rows,
+    """LSTM on the 2D spectrogram. Groups of 4 neighbouring frequency bins form one patch (257 -> 65 rows,
     keeps memory small). One LSTM runs along time for every patch row, then a bidirectional LSTM runs along frequency
     for every time frame. Output: one mask value per time-frequency point."""
 
