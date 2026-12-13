@@ -248,8 +248,8 @@ voice pitch. In a study, men's average pitch ranged from 78 to 182~Hz and
 women's from 126 to 307~Hz \citep{pisanski2021}. The range was therefore set to
 approximately 70--350~Hz, which covers this range.
 
-The estimated pitch period $\tau$ is the lag with the highest normalized
-autocorrelation. To avoid modifying frames without sufficiently strong periodic
+The estimated pitch period $\tau$ is the lag with the highest
+normalized autocorrelation. To avoid modifying frames without sufficiently strong periodic
 characteristics, filtering is activated only when this maximum exceeds 0.7 to
 restrict filtering to strongly periodic frames. When the threshold is exceeded,
 the frame is combined with its delayed version according to
@@ -257,8 +257,8 @@ the frame is combined with its delayed version according to
  \hat{s}_{\mathrm{c}}[n]=0.95\,\hat{s}[n]+0.05\,\hat{s}[n-\tau],
  \label{eq:comb}
 \end{equation}
-where $\hat{s}[n]$ denotes the RNN-denoised signal, $\tau$ is the estimated
-pitch period in samples and $\hat{s}[n-\tau]$ is the delayed signal. The
+where $\hat{s}_{\mathrm{c}}[n]$ is the filtered output, $\hat{s}[n]$ denotes
+the RNN-denoised signal and $\hat{s}[n-\tau]$ is the delayed signal. The
 delayed samples are taken from the complete waveform, so they may precede the
 current frame.
 The delayed-signal weight was set to 0.05 to limit modifications to the
