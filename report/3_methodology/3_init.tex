@@ -123,6 +123,11 @@ split contains 21,225 pairs from 53 speakers. The validation split contains
 1,850 complete recordings from five different speakers. The test split contains
 824 complete recordings from two speakers absent from both training and
 validation.
+Test results are also examined separately for the male and female speakers to
+explore whether the relative performance of the models differs between them and
+whether selecting models by speaker gender could be considered to develop a
+hybrid model. The same trained models are used for both speakers. With each
+group containing one speaker.
 The experiments compare four neural network models (CNN, U-Net, RNN and GAN)
 with Wiener filtering and spectral subtraction.
 The calculations were performed on a personal computer with an Intel Core i7-12700H

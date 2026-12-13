@@ -182,7 +182,9 @@ RNN seed 4 was therefore chosen as the neural component of the hybrid model.
 \subsection{Results by speaker gender}
 
 The gender comparison uses CNN seed 4, U-Net seed 1 and RNN seed 4, with the
-same per-file test metrics. There is male (393 recordings) and 
+same per-file test metrics. The comparison explores whether two models could be
+combined by selecting a different model for each gender, if their performance
+showed a clear advantage for different speakers. There is male (393 recordings) and 
 as female (431 recordings) audio WAV files. \tabref{tab:gender-results} reports the mean
 output scores for each of these two groups.
 
@@ -194,18 +196,14 @@ leaving the assumption that other factors, such as speaker characteristics, may
 play a role. RNN has the highest PESQ, STOI and BAK for both speakers, while
 U-Net has the highest SIG. U-Net has the highest SNR for the male speaker,
 whereas RNN has the highest SNR for the female speaker but the difference is small. 
-Looking at the results it is seen that no drastical evaluation values in any
-metric are observed that would let us split different models based on speaker
-gender and build such hybrid model.
+The results do not show a clear advantage for using different models for the
+two speakers and combine it to a hybrid model based on speaker gender.
 
 \input{generated_seed_results/gender_improvements}
 
 \FloatBarrier
-\tabref{tab:gender-improvements} shows positive mean improvements for both
-speakers across the reported metrics. Each gender is represented by only one
-speaker, so these results cannot establish differences between genders in
-general and therefore do not support the idea of developing a hybrid model that
-selects between neural network models based on the speaker's gender.
+\tabref{tab:gender-improvements} generally shows positive improvements for both
+speakers across the reported metrics.
 
 \subsection{Spectrogram examples}
 
