@@ -5,11 +5,11 @@ The interaction between speech and noise can be modeled as the sum:
  y[n]=s[n]+g[n],
  \label{eq:additive}
 \end{equation}
-where $s[n]$ is the clean speech, $g[n]$ is the additive noise, and $y[n]$ is what the
-microphone input. The goal of a denoising method is to find an estimate
-$\hat{s}[n]=\mathcal{F}(y;\theta)$ that is as close to $s[n]$ as possible. Here
-$\theta$ stands for parameter that the method needs, it can be estimated noise
-statistics, filter weights, or the parameters of a trained network.
+where $y[n]$ is the noisy speech signal being analysed, $s[n]$ is the clean
+speech signal, $g[n]$ is the noise and $n$ is the sample index. The goal of a denoising
+method is to find an estimate $\hat{s}[n]=\mathcal{F}(y;\theta)$ that is as
+close to $s[n]$ as possible. Here $\mathcal{F}$ is the denoising method and
+$\theta$ represents its parameters.
 \figref{fig:problem} shows this setting.
 
 \begin{figure}[htbp]
@@ -19,12 +19,13 @@ statistics, filter weights, or the parameters of a trained network.
  \label{fig:problem}
 \end{figure}
 
-The signal-to-noise ratio (SNR) defines the noise level in the target signal:
+The signal-to-noise ratio (SNR) compares the speech signal power with the
+noise power:
 \begin{equation}
- \mathrm{SNR}=10\log_{10}\frac{S_s(\omega)}{S_g(\omega)}\ \text{dB}.
+ \mathrm{SNR}=10\log_{10}\frac{S_s}{S_g}\ \text{dB}.
 \end{equation}
-Here, $S_s(\omega)$ and $S_g(\omega)$ are the power spectral densities of the
-desired speech signal and noise, respectively. A higher SNR means that the
+Here, $S_s$ and $S_g$ are the powers of the speech signal and noise,
+respectively. A higher SNR means that the
 desired signal dominates the noise more strongly, in other words the signal
 contains less noise.
 
@@ -36,26 +37,28 @@ contains less noise.
 Most methods do not work on the waveform directly, but on its short-time Fourier
 transform (STFT):
 \begin{equation}
- Y_{m,k}=\sum_n y[n]\,w[n-mH]\,\exp(-j2\pi kn/N),
+ Y_{m,k}=\sum_n y[n]\,w[n-mH]\,\ee^{-j2\pi kn/N},
 \end{equation}
-where $m$ is the frame index, $k$ the frequency bin, $w$ the window function, $H$ the hop
-size and $N$ the transform length. The STFT is linear, so
+where $Y_{m,k}$ is the noisy-signal STFT coefficient, $m$ is the frame index,
+$k$ the frequency-bin index, $w$ the window function, $H$ the hop size, $N$
+the transform length and $j$ the imaginary unit. The STFT is linear, so
 $Y_{m,k}=S_{m,k}+G_{m,k}$. If speech and noise are uncorrelated, their power
 spectral densities (PSDs) roughly add up:
 \begin{equation}
  \Phi_y(m,k)=\Phi_s(m,k)+\Phi_g(m,k).
  \label{eq:psd}
 \end{equation}
-This holds on average, not for every single frame, because $|Y|^2$ also
-contains the cross-term $2\operatorname{Re}\{SG^*\}$. Forgetting this is one
-reason why spectral subtraction sometimes produces negative values.
+Here $\Phi_y$, $\Phi_s$ and $\Phi_g$ are the time-frequency power spectral
+densities of the noisy signal, speech and noise, respectively.
 
 Many enhancement methods multiply each time -- frequency bin by a gain:
 \begin{equation}
  \hat{S}_{m,k}=H_{m,k}\,Y_{m,k}.
  \label{eq:mask}
 \end{equation}
-A real, non-negative gain changes only the magnitude, and the noisy phase is
+where $\hat{S}_{m,k}$ is the estimated speech coefficient and $H_{m,k}$
+is the gain at frame $m$ and frequency bin $k$. A real, non-negative gain
+changes only the magnitude, and the noisy phase is
 kept. This is simple, but at low SNR the noisy phase is far from the clean one,
 and this limits the quality. Recent work stresses the importance of phase
 for speech quality and intelligibility \citep{yurtay2026}. Methods that work on
@@ -67,12 +70,15 @@ is the conditional mean:
 \begin{equation}
  \hat{s}_{\mathrm{MMSE}}(y)=\E[s\mid y].
 \end{equation}
-Restricting the estimate to be a linear function of $y$ gives the Wiener
-filter.
-
+where $\hat{s}_{\mathrm{MMSE}}$ is the minimum mean-square error estimate and
+$\E[s\mid y]$ is the conditional expectation of clean speech given the noisy
+observation. 
 Stationary noise, such as fan hum, keeps its statistics for a long time. Traffic
 or keyboard clicks do not, and they are much harder as they can change quickly
 in time. Even noise that is stationary within one frame may change over the
 entire input signal. A system is causal if it uses the present and past samples.
+In summary, single-channel speech denoising aims to estimate clean speech from
+noisy observations by separating speech from noise through analysis in the
+time-frequency domain.
 % Look-ahead, buffering and processing time together make up the total delay. 
 % These requirements should be fixed before methods are compared.

@@ -21,14 +21,15 @@ noise spectrum from the noisy-speech spectrum:
  \label{eq:subtraction}
 \end{equation}
 where $|\hat{S}(k)|$ is the estimated clean-speech spectrum, $|X(k)|$ is the
-noisy-speech spectrum, $|G(k)|$ is the estimated noise spectrum, and $\alpha$ is a
-weighting factor.
+noisy-speech spectrum, $|G(k)|$ is the estimated noise spectrum, $\alpha$ is a
+weighting factor and $b$ determines the spectral exponent, for example $b=1$
+for magnitude or $b=2$ for power.
 The noise spectrum is averaged over $M$ frames from a speech-free interval:
 \begin{equation}
  |G(k)|^b=\frac{1}{M}\sum_{i=0}^{M-1}|G_i(k)|^b,
  \label{eq:noise-average}
 \end{equation}
-where $|G_i(k)|^b$ is the noise spectrum in the $i$th frame.
+where $i$ is the frame index and $G_i(k)$ is the noise spectrum in frame $i$.
 Because noise varies between frames, subtraction can produce negative or very
 small spectral estimates. A post-processing floor is therefore applied:
 \begin{equation}
@@ -39,9 +40,9 @@ small spectral estimates. A post-processing floor is therefore applied:
  \end{cases}
  \label{eq:spectral-floor}
 \end{equation}
-where $\beta$ sets the threshold and $f(|X(k)|)$ is a chosen floor value, for
+where $T[|\hat{S}(k)|]$ is the thresholded spectral estimate, $\beta$ sets the
+threshold and $f(|X(k)|)$ is a chosen floor value, for
 example the minimum estimated noise magnitude. The enhanced signal is
 reconstructed using the noisy-signal phase and the inverse Fourier transform.
-
-Spectral subtraction is a useful reference system when resources are limited and
-the noise is stable. 
+Spectral subtraction is a simple denoising method, particularly when
+computational resources are limited and the noise is stable. 

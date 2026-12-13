@@ -12,6 +12,10 @@ generated one (\figref{fig:gan}). The conditional GAN objective of
  &+\E_{y,z}[\log(1-D_\psi(G_\theta(y,z),y))].
  \label{eq:gan}
 \end{align}
+Here $\theta$ and $\psi$ are the generator and discriminator parameters,
+respectively. $\E_{s,y}$ denotes an expectation over paired clean and noisy
+speech, while $\E_{y,z}$ denotes an expectation over noisy speech and the
+optional random input.
 
 SEGAN operates directly on the waveform and uses a least-squares adversarial
 objective with a reconstruction term \citep{pascual2017}. The equations above

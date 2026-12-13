@@ -9,7 +9,8 @@ uncorrelated speech and noise, the resulting gain is
  =\frac{\xi(m,k)}{1+\xi(m,k)},
  \label{eq:wienergain}
 \end{equation}
-where $\xi=\Phi_s/\Phi_g$ is the a priori SNR. When $\xi$ is small the gain is
+where $H_{\mathrm{W}}(m,k)$ is the Wiener gain and $\xi=\Phi_s/\Phi_g$ is the
+a priori SNR. When $\xi$ is small the gain is
 close to zero, and when $\xi$ is large the gain is close to one
 (\figref{fig:wiener}). The Wiener filter is optimal among linear
 estimators. Gaussian signals are not required for this. If speech and noise are
@@ -27,8 +28,5 @@ ignores correlation between bins.
  \label{fig:wiener}
 \end{figure}
 
-No training data are needed, and is cheap to
-compute. Adaptive versions of the Wiener filter are common \citep{yurtay2026}.
-
-The Wiener filter is a good classical baseline, especially when
-resources are limited and a transparent method is needed. 
+No training data are needed, and does not require a lot of computational resources.
+Adaptive versions of the Wiener filter are common \citep{yurtay2026}. 

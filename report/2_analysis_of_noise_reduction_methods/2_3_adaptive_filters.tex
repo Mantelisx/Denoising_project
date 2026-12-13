@@ -28,6 +28,9 @@ left:
  \qquad
  \hat{g}(n)=y(n)-\hat{s}(n).
 \end{equation}
+Here $\hat{s}(n)$ and $\hat{g}(n)$ are the estimated speech and noise,
+respectively, $M$ is the number of filter coefficients, $h(i)$ is the $i$th
+coefficient and $i$ is the coefficient index.
 
 A related single-channel approach is the adaptive line enhancer. It uses a
 fixed delay rather than estimating a pitch period, and adapts a filter to
@@ -51,6 +54,8 @@ stopbands between them, which suppress the noise:
 \begin{equation}
  \hat{s}(n)=\sum_{i=-L}^{L}c(i)\,y(n-iT_0).
 \end{equation}
+Here $c(i)$ is the coefficient for delay $iT_0$, and $L$ sets the number of
+delayed terms on either side of the current sample.
 Both variants work only on voiced segments. Unvoiced speech and pauses have to be
 passed unchanged or processed with fixed filter coefficients. The main weakness
 is the dependence on the pitch estimate, because a wrong $T_0$ can seriously damage

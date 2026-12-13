@@ -8,9 +8,11 @@ simple RNN can be written as
  \mathbf{W}_h\mathbf{h}_{m-1}+\mathbf{b}),\qquad
  \hat{\mathbf{z}}_m=\mathbf{V}\mathbf{h}_m+\mathbf{b}_V.
 \end{equation}
-Here $\mathbf{x}_m$ is the feature vector of the noisy frame (for example the
-log-magnitude spectrum) and $\hat{\mathbf{z}}_m$ is the output, which can be a
-mask or a clean spectrum. The hidden state carries information from previous
+Here $\mathbf{x}_m$ is the feature vector of frame $m$, $\mathbf{h}_m$ is the hidden state and
+$\hat{\mathbf{z}}_m$ is the output, which can be a mask or a clean spectrum.
+$\mathbf{W}_x$, $\mathbf{W}_h$ and $\mathbf{V}$ are weight matrices,
+$\mathbf{b}$ and $\mathbf{b}_V$ are bias vectors and $\phi$ is an
+activation function. The hidden state carries information from previous
 frames, but its finite size limits the information it can retain.
 \figref{fig:rnn} shows an LSTM-based mask estimator, as used in other works
 \citep{westhausen2020}.
