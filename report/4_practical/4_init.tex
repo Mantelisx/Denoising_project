@@ -138,7 +138,7 @@ The appendix tables report these standard deviations alongside the individual
 runs. They describe variation between training seeds. 
 
 \tabref{tab:experiment-results} presents the mean per-recording scores for
-all 824 test pairs for the selected seeds and the two classical filters.
+all 824 test pairs for the selected seeds and the two filters.
 The noisy row represents the unprocessed input. Bold values in the result
 tables identify the highest mean in each metric column. 
 
@@ -159,8 +159,8 @@ U-Net has the highest mean SI-SDR improvement in
 for RNN and 9.40~dB for CNN. GAN did not show much improvement compared with
 CNN: its mean SNR, PESQ and STOI are lower, with only small increases in DNSMOS
 SIG and OVRL. Therefore, GAN will not be considered in later experiments as it
-is also a more complex model in computation time perspective. Also traditional
-filters did not improve SNR as much as neural network models. 
+is also a more complex model in computation time perspective. The filters also
+did not improve SNR as much as neural network models. 
 The Wiener filter and spectral subtraction improve mean SNR and PESQ over the
 noisy baseline. Wiener filtering has lower mean STOI, whereas spectral
 subtraction changes it only slightly. Denoising therefore does not necessarily
