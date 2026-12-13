@@ -46,6 +46,9 @@ generator (\figref{fig:architecture-gan}).
  \label{fig:architecture-gan}
 \end{figure}
 
+These architectures use combinations of convolutional and recurrent
+layers, which are commonly used in speech denoising.
+
 \subsection{Learning curves}
 
 \figref{fig:learning-curves} shows the epoch-level training and validation
@@ -75,10 +78,10 @@ SI-SDR improvement, although the differences between the models are small.
 
 \input{generated_seed_results/learning_summary}
 
+\FloatBarrier
 The metrics in \tabref{tab:learning-summary} correspond to checkpoints selected
 by maximum mean validation SI-SDR improvement. The selected epochs are 46 for
-CNN, 37 for U-Net, and 50 for both RNN and GAN; the selected checkpoint need
-not be from the final epoch.
+CNN, 37 for U-Net, and 50 for both RNN and GAN.
 
 \subsection{Test-set evaluation}
 \label{sec:test-set-evaluation}
@@ -150,6 +153,7 @@ compared with 1.97 and 0.92 for the noisy input.
 
 \input{generated_seed_results/neural_additional_metrics}
 
+\FloatBarrier
 U-Net has the highest mean SI-SDR improvement in
 \tabref{tab:neural-additional-metrics}: 9.64~dB, compared with 9.58~dB
 for RNN and 9.40~dB for CNN. GAN did not show much improvement compared with
@@ -196,6 +200,12 @@ gender and build such hybrid model.
 
 \input{generated_seed_results/gender_improvements}
 
+\FloatBarrier
+\tabref{tab:gender-improvements} shows positive mean improvements for both
+speakers across the reported metrics. Each gender is represented by only one
+speaker, so these results cannot establish differences between genders in
+general and therefore do not support the idea of developing a hybrid model that
+selects between neural network models based on the speaker's gender.
 
 \subsection{Spectrogram examples}
 
@@ -212,6 +222,7 @@ from CNN seed 4, U-Net seed 1, RNN seed 4 and GAN seed 2.
  \label{fig:test-neural-cafe-segment}
 \end{figure}
 
+\FloatBarrier
 \figref{fig:test-neural-cafe-segment} shows lower background noise (dark areas) in
 the denoised outputs while retaining speech. The outputs
 also differ in weaker high-frequency components.
@@ -265,9 +276,9 @@ The delayed-signal weight was set to 0.05 to limit modifications to the
 denoised speech while introducing information from the estimated periodic
 structure. Otherwise, the frame is retained without additional filtering.
 The threshold of 0.7 and weight of 0.05 correspond to configuration C in the
-second parameter sweep. This configuration was selected as a compromise:
+second parameter tuning stage. This configuration was selected as a compromise:
 it improves PESQ with a smaller SNR reduction than the other tested settings.
-Both sweeps are reported in \hyperref[app:comb-sweeps]{Appendix~4},
+Both tuning stages are reported in \hyperref[app:comb-sweeps]{Appendix~4},
 \tabref{tab:comb-sweep-initial} and \tabref{tab:comb-sweep-refined}.
 Because these settings were compared on the test set, the resulting
 comparison is exploratory rather than an independent evaluation of
@@ -296,6 +307,7 @@ frames are therefore gradual, and the output has the same length as the input.
  \end{tabular}
 \end{table}
 
+\FloatBarrier
 \tabref{tab:hybrid-results} compares the final hybrid model with the 
 RNN and the noisy input. Comb filtering reduces mean SNR by
 approximately 0.01~dB while increasing mean PESQ by approximately 0.01.

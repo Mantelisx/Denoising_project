@@ -1,4 +1,4 @@
-\section{\phantom{Appendix} Comb-filter parameter sweeps}
+\section{\phantom{Appendix} Comb-filter parameter tuning}
 \label{app:comb-sweeps}
 
 The tables report mean scores over the test recordings. It is noted that aplying
@@ -6,7 +6,7 @@ the comb filter reduces SNR as expected, and increases PESQ.
 
 \begin{table}[htbp]
  \centering
- \caption{Initial comb-filter sweep. Each configuration uses RNN seed 4.}
+ \caption{Initial comb-filter parameter tuning. Each configuration uses RNN seed 4.}
  \label{tab:comb-sweep-initial}
  \footnotesize
  \setlength{\tabcolsep}{3pt}
@@ -27,7 +27,7 @@ the comb filter reduces SNR as expected, and increases PESQ.
 
 \begin{table}[htbp]
  \centering
- \caption{Second comb-filter sweep. Configuration C (threshold 0.7,
+ \caption{Second stage of comb-filter parameter tuning. Configuration C (threshold 0.7,
  weight 0.05) is used in the final hybrid model.}
  \label{tab:comb-sweep-refined}
  \footnotesize
@@ -45,5 +45,11 @@ the comb filter reduces SNR as expected, and increases PESQ.
   \bottomrule
  \end{tabular}
 \end{table}
+
+\FloatBarrier
+In the initial tuning stage, the largest tested weight reduces SNR more than the
+other configurations and also lowers PESQ relative to the RNN. The selected
+configuration changes the reported SNR and PESQ sligtly, with minimal SNR impact
+and improving PESQ, relative to the RNN, therefore it was chosen. 
 
 \clearpage
