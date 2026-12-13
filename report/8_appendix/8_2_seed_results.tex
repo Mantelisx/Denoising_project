@@ -9,7 +9,9 @@ CNN 4, U-Net 1, RNN 4 and GAN 2, following the selection procedure described
 in Section~\ref{sec:test-set-evaluation}.
 The Mean and SD rows summarize the five per-seed means. SD is the sample
 standard deviation, calculated with four degrees of freedom. All values are
-displayed to two decimal places and a value of 0.00 represents a small value.
+displayed to two decimal places and a value of 0.00 represents a small value
+(smaller than 0.01). When metric values are similar the higher SNR is
+prioritized.
 
 \input{generated_seed_results/seeds_cnn}
 \input{generated_seed_results/seeds_unet}

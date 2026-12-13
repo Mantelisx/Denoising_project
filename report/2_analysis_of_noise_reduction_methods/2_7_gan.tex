@@ -30,22 +30,14 @@ illustrate a conditional GAN.
 
 The adversarial term encourages outputs that the discriminator cannot
 distinguish from the training targets. The reconstruction term measures
-distance from the paired clean signal. These objectives can favour different
-outputs, so their weights require validation.
-
-A conventional discriminator is not designed to optimize a specific speech
-quality metric. MetricGAN \citep{metricgan2019} trains a discriminator to
+distance from the paired clean signal.
+MetricGAN \citep{metricgan2019} trains a discriminator to
 approximate a chosen metric and uses its output to guide the generator.
 CMGAN \citep{cao2022} applies this idea with a conformer-based generator in
 the time -- frequency domain. 
-
-The adversarial objective encourages generated outputs to resemble the
-distribution of clean training examples. In SEGAN, the discriminator is used
+In SEGAN, the discriminator is used
 during training. Advantage is that no inference is needed at learning phase, and
 other aspects could be incorporated into the model \citep{mirza2014}. Runtime
-depends on the generator architecture and hardware. Theese models can be applied in speech denoising
-
-Adversarial training requires both networks and their objectives to be tuned.
+depends on the generator architecture and hardware. These models can be applied in speech denoising.
 A natural-sounding output does not by itself establish that the original
-words and speaker characteristics have been preserved. Evaluation should
-therefore consider intelligibility and content as well as perceived quality.
+words and speaker characteristics have been preserved. 

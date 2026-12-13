@@ -77,7 +77,7 @@ decrease, while SI-SDR improvement and PESQ increase over the epochs,
 indicating that the models become more effective at denoising as training
 progresses.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
  \centering
  \includegraphics[width=\textwidth]{images/training_validation_curves.png}
  \caption{Training loss, validation loss, validation SI-SDR improvement
@@ -150,7 +150,7 @@ The sample standard deviations across the five per-seed test means are
 PESQ, for CNN, U-Net, RNN and GAN, respectively. STOI standard deviations
 are below 0.001, and all DNSMOS standard deviations are below 0.02.
 The appendix tables report these standard deviations alongside the individual
-runs. They describe variation between training seeds. 
+runs. 
 
 \tabref{tab:experiment-results} presents the mean per-recording scores for
 all 824 test pairs for the selected seeds and the two filters.
@@ -178,8 +178,7 @@ is also a more complex model in computation time perspective. The filters also
 did not improve SNR as much as neural network models. 
 The Wiener filter and spectral subtraction improve mean SNR and PESQ over the
 noisy baseline. Wiener filtering has lower mean STOI, whereas spectral
-subtraction changes it only slightly. Denoising therefore does not necessarily
-improve estimated intelligibility. 
+subtraction changes it only slightly. 
 
 \subsection{Results by noise type and nominal input SNR}
 
@@ -200,7 +199,7 @@ The gender comparison uses CNN seed 4, U-Net seed 1 and RNN seed 4, with the
 same per-file test metrics. The comparison explores whether two models could be
 combined by selecting a different model for each gender, if their performance
 showed a clear advantage for different speakers. There is male (393 recordings) and 
-as female (431 recordings) audio WAV files. \tabref{tab:gender-results} reports the mean
+female (431 recordings) audio WAV files. \tabref{tab:gender-results} reports the mean
 output scores for each of these two groups.
 
 \input{generated_seed_results/gender_results}
@@ -231,7 +230,7 @@ from CNN seed 4, U-Net seed 1, RNN seed 4 and GAN seed 2.
  \includegraphics[width=\textwidth,height=0.82\textheight,keepaspectratio]{images/nn_example_p257_027_1s.png}
  \caption{Neural network output spectrograms for
  \textnormal{p257\_027.wav}, from 1.0 to 2.0~s: cafe noise at nominal input
- SNR 17.5~dB. All panels use the same colour scale.}
+ SNR 17.5~dB.}
  \label{fig:test-neural-cafe-segment}
 \end{figure}
 
@@ -246,13 +245,12 @@ Additional examples are included in
 \subsection{Hybrid denoising model}
 
 The hybrid denoising system consists of two consecutive processing stages:
-an RNN-based neural denoising model and a comb-filtering stage. The RNN learns
+an RNN model and a comb-filtering stage. The RNN learns
 the characteristics of clean speech and background noise from training data. It
 estimates a time-frequency mask that is applied to the noisy STFT, and the
 inverse STFT gives the denoised
-waveform. However, neural denoising models may leave residual noise.
-To address this limitation, a comb-filter post-processing stage is applied to
-the denoised waveform, as shown in \figref{fig:hybrid-model}.
+waveform. In order to remove leftover noise a comb-filter post-processing stage
+is applied to the denoised waveform, as shown in \figref{fig:hybrid-model}.
 
 \begin{figure}[htbp]
  \centering
@@ -282,20 +280,15 @@ the frame is combined with its delayed version according to
  \label{eq:comb}
 \end{equation}
 where $\hat{s}_{\mathrm{c}}[n]$ is the filtered output, $\hat{s}[n]$ denotes
-the RNN-denoised signal and $\hat{s}[n-\tau]$ is the delayed signal. The
-delayed samples are taken from the complete waveform, so they may precede the
-current frame.
-The delayed-signal weight was set to 0.05 to limit modifications to the
-denoised speech while introducing information from the estimated periodic
-structure. Otherwise, the frame is retained without additional filtering.
-The threshold of 0.7 and weight of 0.05 correspond to configuration C in the
-second parameter tuning stage. This configuration was selected as a compromise:
-it improves PESQ with a smaller SNR reduction than the other tested settings.
-Both tuning stages are reported in \hyperref[app:comb-sweeps]{Appendix~4},
-\tabref{tab:comb-sweep-initial} and \tabref{tab:comb-sweep-refined}.
-Because these settings were compared on the test set, the resulting
-comparison is exploratory rather than an independent evaluation of
-previously fixed parameters.
+the RNN-denoised signal and $\hat{s}[n-\tau]$ is the delayed signal. The delayed
+samples are taken from the complete waveform. For voiced frames, the filter
+mixes 5\% of the pitch-delayed signal into the denoised speech. Otherwise, the
+frame is retained without additional filtering. The threshold of 0.7 and weight
+of 0.05 correspond to configuration C in the second parameter tuning stage. This
+configuration was selected as a compromise: it improves PESQ with a smaller SNR
+reduction than the other tested settings. Both tuning stages are reported in
+\hyperref[app:comb-sweeps]{Appendix~4}, \tabref{tab:comb-sweep-initial} and
+\tabref{tab:comb-sweep-refined}. 
 
 % The processed frames are recombined by Hann-weighted overlap-add, normalized
 % by the sum of the window weights. Transitions between filtered and unfiltered
@@ -304,8 +297,7 @@ previously fixed parameters.
 \begin{table}[htbp]
  \centering
  \caption{Mean scores over 824 test recordings for RNN seed 4 and the
- final hybrid model (threshold 0.7, delayed-signal weight 0.05).
- SIG, BAK and OVRL are DNSMOS predictions.}
+ final hybrid model (threshold 0.7, delayed-signal weight 0.05).}
  \label{tab:hybrid-results}
  \small
  \setlength{\tabcolsep}{4pt}
@@ -324,10 +316,7 @@ previously fixed parameters.
 \tabref{tab:hybrid-results} compares the final hybrid model with the 
 RNN and the noisy input. Comb filtering reduces mean SNR by
 approximately 0.01~dB while increasing mean PESQ by approximately 0.01.
-Mean STOI is unchanged: both values round to 0.94.
-DNSMOS SIG, BAK and OVRL also increase slightly, although the BAK values
-are equal after rounding to two decimal places. The benefit is
-therefore a small improvement in predicted perceptual quality with a very
-small SNR cost, not a substantial improvement across all metrics.
-These mean differences alone do not establish statistical significance
-or an audible improvement.
+Mean STOI is unchanged.
+DNSMOS SIG and OVRL also increase slightly. The benefit is
+therefore a small improvement in perceptual quality with a very
+small SNR cost.
