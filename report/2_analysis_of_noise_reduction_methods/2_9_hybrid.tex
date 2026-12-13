@@ -12,13 +12,13 @@ phase-sensitive mask estimation \citep{hasannezhad2021hybrid}. Wiener filtering
 and a deep CNN have also been compared as separate approaches, rather than
 combined into one system \citep{hepsiba2022}.
 
-\citet{valin2018} combine a recurrent network with a pitch filter in RNNoise.
-The network estimates gains for frequency bands, and the pitch filter attenuates
+\citet{valin2018} combine a recurrent network with a pitch comb filter in RNNoise.
+The neural network estimates gains, and the pitch comb filter attenuates
 noise between pitch harmonics. In the reported evaluation, the system ran in
 real time on a low-power processor and achieved higher quality than the
 traditional estimator used as a baseline. Another approach uses a network to
 estimate parameters for a traditional estimator. For example, a network can
-estimate an a priori signal-to-noise ratio $\hat{\xi}$, which can then be used
+estimate a priori signal-to-noise ratio $\hat{\xi}$, which can then be used
 to calculate a Wiener gain $H=\hat{\xi}/(1+\hat{\xi})$ \citep{nicolson2019}.
 DTLN (dual-signal transformation LSTM net work) combines two LSTM-based
 processing stages \citep{westhausen2020}.

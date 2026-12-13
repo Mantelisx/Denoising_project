@@ -239,7 +239,7 @@ the denoised waveform, as shown in \figref{fig:hybrid-model}.
 
 This approach is motivated by hybrid speech-enhancement
 architectures such as RNNoise, which combine recurrent neural processing with
-pitch-based filtering \citet{valin2018}. The post-filter operates on frames of
+pitch comb filtering \citet{valin2018}. The post-filter operates on frames of
 512 samples (32~ms) with a hop of 128 samples (8~ms), that is, with 75\%
 overlap. The algorithm searches for the highest periodicity at lags,
 corresponding to fundamental frequencies of approximately 70--350~Hz. The range
