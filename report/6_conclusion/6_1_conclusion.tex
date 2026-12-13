@@ -1,28 +1,30 @@
-\section*{Conclusions}
+\section*{Results and conclusions}
 \phantomsection
 \addcontentsline{toc}{section}{Conclusions}
 \label{sec:conclusions}
 
-Filters, including Wiener filtering and spectral subtraction,
-and several neural network architectures were tested for single-channel
-speech denoising. The filters achieved lower mean SNR, PESQ
-and STOI than the compared neural network models. CNN, U-Net, RNN and
-GAN all improved the mean test-set scores over the noisy input.
-RNN seed 4 improved the mean SNR from 8.44~dB for the noisy input to
-18.12~dB, an increase of 9.68~dB.
-RNN seed 4 was selected for the hybrid model
-because it achieved the highest mean PESQ and STOI overall and, when
-averaged across noise types, at each nominal input SNR. Its advantage was
-particularly apparent for cafe and public-square noise. This does not mean
-that RNN was best in every condition or metric: U-Net achieved slightly
-higher mean output SNR.
+The review showed that speech denoising can be approached using filters,
+AI-based methods such as neural networks, and hybrid methods. Hybrid methods
+can combine a neural network with a filter.
 
-A hybrid denoising model was created by applying a pitch-dependent comb filter
-after the RNN. With an autocorrelation threshold of 0.7 and a
-delayed-signal weight of 0.05, mean PESQ increased from 2.77 to 2.78, while mean
-SNR decreased from 18.12 to 18.11~dB. STOI remained unchanged, and DNSMOS
-scores increased slightly. The hybrid model therefore provided a small improvement in
-predicted speech quality with a very small SNR loss.
+Analysis of the Valentini dataset showed that the training folder contains
+approximately 19 hours of recordings, while the test set contains approximately
+35 minutes of recordings under different noise conditions. Resampling to 16~kHz
+was compatible with the wideband PESQ evaluation used in this work. 
+
+The tested neural network models achieved higher mean SNR, PESQ and STOI than
+the Wiener filter and spectral subtraction. Among the selected neural network
+models, the RNN achieved the highest mean PESQ (2.77), STOI (0.94) and DNSMOS
+background quality score (3.93). Its mean SNR and SI-SDR were 18.12~dB and
+18.03~dB, respectively, compared with 18.18~dB and 18.09~dB for U-Net. The
+RNN was selected for the hybrid model based on its PESQ, STOI and background
+quality results, while retaining SNR and SI-SDR values very close to U-Net.
+
+Applying a pitch comb filter after the RNN increased mean PESQ from 2.77 to 2.78
+while reducing mean SNR from 18.12 to 18.11~dB. For the tested recordings, the
+hybrid model provided a small improvement in predicted speech quality.
+Therefore, applying a pitch comb filter to a denoised signal can provide an
+improvement in speech quality.
 
 
 \section*{Future work}
@@ -32,13 +34,12 @@ predicted speech quality with a very small SNR loss.
 
 Future work could explore different model architectures and training parameters
 to improve the evaluation metrics further. Possible changes include the number
-of layers, hidden units, convolutional channels and the learning rate. Given the
-limited computing power and memory of a personal computer, small models and a
-limited set of configurations could be chosen but not limited to, for example,
-more powerful computer could be used as technologies improve over time. 
+of layers, hidden units and the learning rate. Given the limited computing power
+and memory of a personal computer, small models and a limited set of
+configurations could be considered. More powerful computers could also be used.
 
 The comb-filter threshold and weight could also be studied further. Evaluation
-on additional speakers and noise conditions (different dataset), together with
-listening tests. And also, different architectures of hybrid models could be
-implemented, for instance, combining two neural networks one for removing noise
-from speech segment and another for non-speech segment.
+could include additional speakers and noise conditions from a different dataset,
+together with listening tests. Different hybrid model architectures could also
+be implemented, for instance, by combining two neural networks: one for
+removing noise from speech segments and another for non-speech segments.

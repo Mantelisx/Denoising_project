@@ -15,6 +15,11 @@ and estimate the mask (\figref{fig:architecture-cnn}).
  \label{fig:architecture-cnn}
 \end{figure}
 
+The CNN uses dilation factors of 1, 2, 4 and 8 in its first four convolutional
+layers. Increasing the dilation allows the network to use a wider
+time--frequency context without increasing the kernel size. Such dilation
+factors are used in a dilated convolutional block in CMGAN \citep{cao2022}.
+
 U-Net uses an encoder and decoder with skip connections that retain
 information from earlier layers (\figref{fig:architecture-unet}).
 
@@ -24,6 +29,10 @@ information from earlier layers (\figref{fig:architecture-unet}).
  \caption{U-Net architecture.}
  \label{fig:architecture-unet}
 \end{figure}
+
+The encoder reduces the resolution of the feature maps, while the decoder
+restores it. Skip connections pass higher resolution features from the encoder
+to the corresponding decoder stages, helping retain time--frequency details.
 
 The RNN uses LSTM layers to model patterns across time and frequency
 (\figref{fig:architecture-rnn}).
@@ -35,9 +44,14 @@ The RNN uses LSTM layers to model patterns across time and frequency
  \label{fig:architecture-rnn}
 \end{figure}
 
-The GAN uses a CNN generator and a discriminator. During training, the
-discriminator distinguishes clean from generated speech, helping train the
-generator (\figref{fig:architecture-gan}).
+The time LSTM processes each frequency group over time. The bidirectional
+frequency LSTM then processes the groups from low to high frequencies and from
+high to low frequencies for each time frame.
+
+The GAN consists of a CNN-based generator and a discriminator. The generator
+estimates a mask used to enhance the noisy speech, while the discriminator
+evaluates clean and enhanced speech spectrograms
+(\figref{fig:architecture-gan}).
 
 \begin{figure}[H]
  \centering
@@ -46,8 +60,9 @@ generator (\figref{fig:architecture-gan}).
  \label{fig:architecture-gan}
 \end{figure}
 
-These architectures use combinations of convolutional and recurrent
-layers, which are commonly used in speech denoising.
+The discriminator uses two strided convolutions to reduce the time--frequency
+dimensions. Strided convolutions are also used in the SEGAN discriminator
+\citep{pascual2017}. 
 
 \subsection{Learning curves}
 
@@ -222,7 +237,7 @@ from CNN seed 4, U-Net seed 1, RNN seed 4 and GAN seed 2.
 
 \FloatBarrier
 \figref{fig:test-neural-cafe-segment} shows lower background noise (dark areas) in
-the denoised outputs while retaining speech. The outputs
+the denoised outputs while preserving speech. The outputs
 also differ in weaker high-frequency components.
 Additional examples are included in
 \hyperref[app:additional-figures]{Appendix~3}.
@@ -282,9 +297,9 @@ Because these settings were compared on the test set, the resulting
 comparison is exploratory rather than an independent evaluation of
 previously fixed parameters.
 
-The processed frames are recombined by Hann-weighted overlap-add, normalized
-by the sum of the window weights. Transitions between filtered and unfiltered
-frames are therefore gradual, and the output has the same length as the input.
+% The processed frames are recombined by Hann-weighted overlap-add, normalized
+% by the sum of the window weights. Transitions between filtered and unfiltered
+% frames are therefore gradual, and the output has the same length as the input.
 
 \begin{table}[htbp]
  \centering
